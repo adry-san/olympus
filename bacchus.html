@@ -328,16 +328,44 @@ window.clearSessionAndGoHome = () => { clearSession(); location.href = 'index.ht
 
 // Chargement decks (Classique + admin overrides + decks amovibles)
 async function loadAllDecks() {
-  const baseDoc = await db.collection('base_decks').doc('classique').get();
-  if (baseDoc.exists) {
-    const d = baseDoc.data();
-    BASE_CLASSIC_DECK.questions = d.questions?.length ? d.questions : BASE_CLASSIC_DECK.questions;
-    BASE_CLASSIC_DECK.answers = d.answers?.length ? d.answers : BASE_CLASSIC_DECK.answers;
+  try {
+    const baseDoc = await db.collection('base_decks').doc('classique').get();
+    if (baseDoc.exists) {
+      const d = baseDoc.data();
+      BASE_CLASSIC_DECK.questions = d.questions?.length ? d.questions : BASE_CLASSIC_DECK.questions;
+      BASE_CLASSIC_DECK.answers = d.answers?.length ? d.answers : BASE_CLASSIC_DECK.answers;
+    }
+  } catch (err) {
+    console.warn('Lecture base_decks impossible, fallback local utilisé :', err);
   }
-  const snap = await db.collection('dynamic_decks').get();
-  removableDecks = {};
-  snap.forEach(doc => { removableDecks[doc.id] = { id: doc.id, ...doc.data() }; });
+
+  try {
+    const snap = await db.collection('dynamic_decks').get();
+    removableDecks = {};
+    snap.forEach(doc => { removableDecks[doc.id] = { id: doc.id, ...doc.data() }; });
+  } catch (err) {
+    console.warn('Lecture dynamic_decks impossible :', err);
+  }
 }
+
+document.getElementById('btn-create').addEventListener('click', async () => {
+  const nameInput = document.getElementById('input-player-name');
+  myName = (nameInput?.value || '').trim();
+  if (!myName) {
+    alert("Entre ton prénom !");
+    nameInput?.focus();
+    return;
+  }
+
+  // Affiche immédiatement l'étape 1 pour éviter un bouton "mort" si Firestore est lent
+  showScreen('screen-settings-step1');
+
+  try {
+    await loadAllDecks();
+  } catch (err) {
+    console.error('Erreur chargement decks :', err);
+  }
+});
 
 // Admin Deck Classique
 document.getElementById('btn-open-admin').addEventListener('click', async () => {

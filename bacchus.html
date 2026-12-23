@@ -4,76 +4,92 @@
   <link rel="icon" type="image/png" href="flavicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bonjour Manger Coco</title>
+  <title>Blanc Manger Coco - Online</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: sans-serif; background: #1a1a2e; color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 30px 20px 80px; }
-    h1 { font-size: 1.4rem; color: #e2b96f; margin-bottom: 6px; text-align: center; }
-    .back { color: #aaa; font-size: 0.85rem; margin-bottom: 24px; cursor: pointer; text-decoration: none; display: inline-block; }
-    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #333; font-size: 1rem; margin-bottom: 10px; background: #16213e; color: white; }
-    button { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 1rem; cursor: pointer; margin-bottom: 10px; font-weight: bold; transition: 0.2s; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #1a1a2e; color: #f4f4f8; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 30px 20px 140px; }
+    h1 { font-size: 1.45rem; color: #e2b96f; margin-bottom: 6px; text-align: center; }
+    h2 { font-size: 1.1rem; color: #e2b96f; margin-bottom: 10px; }
+    .back { color: #aaa; font-size: 0.85rem; margin-bottom: 18px; cursor: pointer; text-decoration: none; display: inline-block; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #333; font-size: 0.95rem; margin-bottom: 10px; background: #16213e; color: white; font-family: inherit; }
+    button { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 0.95rem; cursor: pointer; margin-bottom: 10px; font-weight: bold; transition: 0.18s; }
+    button:hover { filter: brightness(1.06); }
     .btn-primary { background: #e2b96f; color: #1a1a2e; }
     .btn-green { background: #4ecca3; color: #1a1a2e; }
     .btn-red { background: #e94560; color: white; }
-    .btn-grey { background: #333; color: white; }
-    .btn-small { padding: 8px 14px; font-size: 0.85rem; width: auto; margin: 0; }
-    .section { width: 100%; max-width: 440px; }
+    .btn-grey { background: #2c3552; color: white; }
+    .btn-purple { background: #a78bfa; color: #1a1a2e; }
+    .section { width: 100%; max-width: 520px; }
     .hidden { display: none !important; }
-    .card-question { background: #0f3460; border: 2px solid #4ecca3; border-radius: 14px; padding: 24px; text-align: center; font-size: 1.2rem; line-height: 1.8; margin-bottom: 20px; }
+    .stepper { display: flex; gap: 8px; margin-bottom: 16px; }
+    .step-pill { flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #16213e; border: 1px solid #333; font-size: 0.82rem; color: #888; }
+    .step-pill.active { border-color: #e2b96f; color: #e2b96f; font-weight: bold; }
+    .card-question { background: #0f3460; border: 2px solid #4ecca3; border-radius: 14px; padding: 22px; text-align: center; font-size: 1.15rem; line-height: 1.8; margin-bottom: 16px; }
     .hand { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-    .card-answer { background: #16213e; border: 1px solid #444; border-radius: 10px; padding: 14px; cursor: pointer; transition: 0.2s; font-size: 0.95rem; user-select: none; position: relative; }
-    .card-answer:hover { border-color: #e2b96f; }
+    .card-answer { background: #16213e; border: 1px solid #444; border-radius: 10px; padding: 13px; cursor: pointer; transition: 0.18s; font-size: 0.95rem; user-select: none; position: relative; }
     .card-answer.selected { border-color: #4ecca3; background: #0f3460; }
-    .card-answer.selected-2 { border-color: #a78bfa; background: #1a0f3460; }
-    .card-order-badge { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+    .card-answer.selected-2 { border-color: #a78bfa; background: #231942; }
+    .card-order-badge { position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
     .badge-1 { background: #4ecca3; color: #1a1a2e; }
     .badge-2 { background: #a78bfa; color: white; }
-    .status-msg { text-align: center; color: #aaa; font-size: 0.95rem; margin-bottom: 16px; min-height: 24px; }
+    .status-msg { text-align: center; color: #bbb; font-size: 0.92rem; margin-bottom: 14px; min-height: 22px; }
+    .timer-bar { background: #16213e; border: 1px solid #333; border-radius: 10px; padding: 8px 14px; text-align: center; margin-bottom: 12px; font-weight: bold; color: #e2b96f; }
     .room-code { background: #16213e; border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 16px; }
     .room-code span { font-size: 2rem; font-weight: bold; color: #e2b96f; letter-spacing: 6px; }
     .player-item { background: #16213e; border-radius: 8px; padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
     .badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: bold; }
     .badge-gold { background: #e2b96f; color: #1a1a2e; }
     .badge-grey { background: #333; color: #aaa; }
-    .deck-row { background: #16213e; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-    .deck-row .deck-title { font-weight: bold; margin-bottom: 4px; font-size: 0.95rem; }
-    .deck-row .deck-desc { font-size: 0.8rem; color: #aaa; margin-bottom: 10px; }
-    .counter { display: flex; align-items: center; gap: 12px; }
-    .counter button { width: 36px; height: 36px; border-radius: 8px; font-size: 1.2rem; padding: 0; margin: 0; background: #0f3460; color: white; border: 1px solid #444; cursor: pointer; }
-    .counter span { font-size: 1.2rem; font-weight: bold; min-width: 24px; text-align: center; color: #4ecca3; }
-    .deck-info { font-size: 0.75rem; color: #666; margin-top: 6px; }
-    .section-label { font-size: 0.85rem; color: #aaa; margin-bottom: 8px; margin-top: 12px; display: block; }
+    .deck-row { background: #16213e; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .deck-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .deck-grid label { font-size: 0.78rem; color: #aaa; display: block; margin-bottom: 4px; }
+    .deck-grid input { margin-bottom: 0; padding: 8px; font-size: 0.9rem; }
     .toggle-row { display: flex; justify-content: space-between; align-items: center; background: #16213e; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-    .toggle-row span { font-size: 0.9rem; }
-    .toggle { position: relative; width: 44px; height: 24px; }
+    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
     .toggle input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #333; border-radius: 24px; transition: .3s; }
-    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .3s; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #333; border-radius: 24px; transition: .25s; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .25s; }
     input:checked + .slider { background: #4ecca3; }
     input:checked + .slider:before { transform: translateX(20px); }
-    .waiting-players { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; justify-content: center; }
-    .waiting-chip { padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; background: #16213e; border: 1px solid #444; color: #aaa; }
+    .waiting-players { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; justify-content: center; }
+    .waiting-chip { padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; background: #16213e; border: 1px solid #444; color: #aaa; }
     .waiting-chip.done { border-color: #4ecca3; color: #4ecca3; }
-    .big-card { background: #16213e; border: 2px solid #e2b96f; border-radius: 16px; padding: 30px 20px; font-size: 1.3rem; margin: 0 auto 20px; max-width: 340px; min-height: 120px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; text-align: center; }
-    .big-card:hover { transform: scale(1.02); }
-    .card-counter { color: #aaa; font-size: 0.85rem; margin-bottom: 12px; text-align: center; }
-    .ranking-area { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; min-height: 80px; padding: 10px; border: 1px dashed #333; border-radius: 12px; }
-    .rank-card { background: #16213e; border: 2px solid #444; border-radius: 10px; padding: 12px; width: 140px; cursor: grab; font-size: 0.9rem; text-align: center; transition: border-color 0.2s; position: relative; }
-    .rank-card.liked { border-color: #e2b96f; background: #1a1a0e; }
-    .rank-card .author { font-size: 0.7rem; color: #4ecca3; margin-top: 6px; }
-    .rank-card:active { cursor: grabbing; }
-    .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10,10,30,0.85); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .overlay-box { background: #16213e; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; border: 1px solid #333; }
-    .overlay-box h2 { color: #e2b96f; margin-bottom: 16px; font-size: 1.1rem; }
-    .floating-btns { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
-    .float-btn { width: 44px; height: 44px; border-radius: 50%; border: none; font-size: 1.3rem; cursor: pointer; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; }
-    .quit-btn { position: fixed; top: 16px; right: 16px; background: rgba(233,69,96,0.15); border: 1px solid #e94560; color: #e94560; border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; z-index: 60; width: auto; margin: 0; font-weight: bold; }
-    .quit-btn:hover { background: rgba(233,69,96,0.3); }
-    .tippex { background: white; color: #1a1a2e; font-weight: bold; border-radius: 4px; padding: 1px 7px; font-size: 0.95em; box-shadow: 0 1px 4px rgba(0,0,0,0.3); display: inline-block; margin: 0 2px; white-space: nowrap; }
-    .blank-slot { display: inline-block; border-bottom: 3px solid #4ecca3; min-width: 70px; margin: 0 4px; vertical-align: bottom; }
-    .blank-slot-numbered { display: inline-block; border-bottom: 3px solid #a78bfa; min-width: 50px; margin: 0 3px; vertical-align: bottom; font-size: 0.7em; color: #a78bfa; padding: 0 4px; }
+    .big-card { background: #16213e; border: 2px solid #e2b96f; border-radius: 16px; padding: 26px 20px; font-size: 1.2rem; margin: 0 auto 18px; max-width: 360px; min-height: 110px; display: flex; align-items: center; justify-content: center; cursor: pointer; text-align: center; }
+    .ranking-area { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 18px; min-height: 80px; padding: 10px; border: 1px dashed #333; border-radius: 12px; }
+    .rank-card { background: #16213e; border: 2px solid #444; border-radius: 10px; padding: 12px; width: 145px; cursor: grab; font-size: 0.88rem; text-align: center; }
+    .rank-card.liked { border-color: #e2b96f; background: #262210; }
+    .overlay { position: fixed; inset: 0; background: rgba(10,10,30,0.88); backdrop-filter: blur(4px); z-index: 120; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .overlay-box { background: #16213e; border-radius: 16px; padding: 22px; width: 100%; max-width: 440px; border: 1px solid #3a466b; max-height: 90vh; overflow-y: auto; }
+    .quit-btn { position: fixed; top: 14px; right: 14px; background: rgba(233,69,96,0.18); border: 1px solid #e94560; color: #ff7b93; border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; z-index: 80; width: auto; margin: 0; }
+    .tippex { background: white; color: #1a1a2e; font-weight: bold; border-radius: 4px; padding: 1px 7px; font-size: 0.92em; display: inline-block; margin: 0 2px; }
+    .blank-slot { display: inline-block; border-bottom: 3px solid #4ecca3; min-width: 68px; margin: 0 4px; }
+    .blank-slot-numbered { display: inline-block; border-bottom: 3px solid #a78bfa; min-width: 46px; margin: 0 3px; font-size: 0.72em; color: #a78bfa; padding: 0 4px; }
+
+    /* Phase d'écriture : tas & éventail */
+    .piles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .pile-card { border-radius: 16px; padding: 28px 14px; text-align: center; cursor: pointer; font-weight: bold; font-size: 1rem; border: 3px solid transparent; transition: transform 0.15s; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+    .pile-card:hover { transform: translateY(-4px); }
+    .pile-answer { background: #f8f9fa; color: #1a1a2e; border-color: #e2b96f; }
+    .pile-question { background: #0d1117; color: #f8f9fa; border-color: #4ecca3; }
+    .draft-card { border-radius: 16px; padding: 22px; margin-bottom: 14px; border: 2px solid #e2b96f; }
+    .draft-card.type-answer { background: #f8f9fa; color: #1a1a2e; }
+    .draft-card.type-question { background: #0d1117; color: #f8f9fa; border-color: #4ecca3; }
+    .draft-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .draft-actions button { margin: 0; padding: 10px 6px; font-size: 0.85rem; }
+    .q-builder-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .q-builder-extra button { margin: 0; padding: 9px; font-size: 0.82rem; }
+    .segment-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .seg-text-input { width: auto; min-width: 110px; flex: 1; margin: 0; padding: 7px 9px; font-size: 0.88rem; }
+    .seg-hole { background: #a78bfa; color: #1a1a2e; font-weight: bold; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; }
+    .fan-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.96); border-top: 1px solid #334155; padding: 10px 14px; z-index: 70; }
+    .fan-label { font-size: 0.78rem; color: #94a3b8; margin-bottom: 6px; text-align: center; }
+    .fan-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; justify-content: center; }
+    .fan-card { flex: 0 0 auto; max-width: 170px; border-radius: 10px; padding: 8px 10px; font-size: 0.78rem; cursor: pointer; border: 2px solid transparent; }
+    .fan-card.type-answer { background: #f8f9fa; color: #1a1a2e; border-color: #e2b96f; }
+    .fan-card.type-question { background: #0d1117; color: #f8f9fa; border-color: #4ecca3; }
   </style>
 </head>
 <body>
@@ -82,123 +98,154 @@
 <div class="section" id="screen-join">
   <a href="index.html" class="back">← Accueil</a>
   <h1>🃏 Bonjour Manger Coco</h1>
-  <p style="color:#aaa;font-size:0.85rem;margin-bottom:20px;text-align:center;">Jeu de cartes multijoueur</p>
+  <p style="color:#aaa;font-size:0.85rem;margin-bottom:16px;text-align:center;">Jeu de cartes multijoueur</p>
   <input type="text" id="input-player-name" placeholder="Ton prénom..." maxlength="20"/>
-  <button class="btn-primary" id="btn-create">Créer une partie</button>
-  <div style="text-align:center;color:#aaa;margin:8px 0;font-size:0.9rem;">— ou —</div>
+  <button class="btn-primary" id="btn-create">Créer une partie (Étape 1/2)</button>
+  <div style="text-align:center;color:#aaa;margin:6px 0;font-size:0.88rem;">— ou —</div>
   <input type="text" id="input-room-code" placeholder="Code de la salle..." maxlength="6" style="text-transform:uppercase;letter-spacing:4px;"/>
   <button class="btn-grey" id="btn-join">Rejoindre</button>
+  <hr style="border:none;border-top:1px solid #2b334e;margin:16px 0;">
+  <button class="btn-grey" id="btn-open-admin">🔐 Admin — Deck Classique</button>
 </div>
 
-<!-- ÉCRAN SETTINGS -->
-<div class="section hidden" id="screen-settings">
-  <a href="index.html" class="back">← Accueil</a>
-  <h1>🃏 Paramètres</h1>
-  <span class="section-label">Points pour gagner</span>
-  <select id="select-points">
-    <option value="5">5 points</option>
-    <option value="7" selected>7 points</option>
-    <option value="10">10 points</option>
-    <option value="15">15 points</option>
-  </select>
-  <span class="section-label">Options</span>
-  <div class="toggle-row">
-    <span>Phase d'écriture avant la partie</span>
-    <label class="toggle"><input type="checkbox" id="toggle-writing"/><span class="slider"></span></label>
+<!-- ÉCRAN SETTINGS ÉTAPE 1 : RÈGLES -->
+<div class="section hidden" id="screen-settings-step1">
+  <a class="back" id="back-step1">← Retour</a>
+  <h1>🃏 Créer une partie</h1>
+  <div class="stepper">
+    <div class="step-pill active">1. Règles & Temps</div>
+    <div class="step-pill">2. Decks & Cartes</div>
   </div>
+  <label style="font-size:0.85rem;color:#aaa;">Nombre de manches (victoire)</label>
+  <select id="select-rounds">
+    <option value="5">5 manches</option>
+    <option value="7" selected>7 manches</option>
+    <option value="10">10 manches</option>
+    <option value="15">15 manches</option>
+  </select>
+  <label style="font-size:0.85rem;color:#aaa;">Temps max de réflexion par carte réponse (secondes)</label>
+  <input type="number" id="input-time-per-answer" min="10" max="180" value="30"/>
+  <p style="font-size:0.78rem;color:#888;margin:-6px 0 12px;">Si une question demande X réponses, le temps de la manche sera X × cette valeur.</p>
   <div class="toggle-row">
-    <span>Jouer avec les cartes ajoutées en cours de partie</span>
+    <span>Ajouter des cartes en cours de partie</span>
     <label class="toggle"><input type="checkbox" id="toggle-live-cards"/><span class="slider"></span></label>
   </div>
-  <span class="section-label">Decks statiques</span>
-  <div id="deck-selector-static"></div>
-  <span class="section-label">Decks dynamiques</span>
-  <div id="deck-selector-dynamic"></div>
-  <button class="btn-grey" id="btn-new-deck" style="margin-top:4px;">+ Créer un nouveau deck</button>
-  <div id="deck-preview" style="font-size:0.8rem;color:#4ecca3;text-align:center;margin:10px 0;min-height:20px;"></div>
+  <button class="btn-green" id="btn-go-step2">Suivant : Choisir les decks →</button>
+</div>
+
+<!-- ÉCRAN SETTINGS ÉTAPE 2 : DECKS & QUANTITÉS -->
+<div class="section hidden" id="screen-settings-step2">
+  <a class="back" id="back-step2">← Étape 1</a>
+  <h1>🃏 Decks & Quantités</h1>
+  <div class="stepper">
+    <div class="step-pill">1. Règles & Temps</div>
+    <div class="step-pill active">2. Decks & Cartes</div>
+  </div>
+  <h2>Deck de base (admin uniquement)</h2>
+  <div id="deck-selector-base"></div>
+  <h2>Decks amovibles (partagés sur le site)</h2>
+  <div id="deck-selector-removable"></div>
+  <button class="btn-purple" id="btn-new-deck">+ Créer un deck amovible</button>
+  <div id="deck-summary" style="font-size:0.85rem;color:#4ecca3;text-align:center;margin:10px 0;"></div>
   <button class="btn-green" id="btn-confirm-settings">Créer la salle →</button>
 </div>
 
-<!-- ÉCRAN NEW DECK -->
+<!-- ÉCRAN NOUVEAU DECK AMOVIBLE -->
 <div class="section hidden" id="screen-new-deck">
-  <a class="back" id="back-from-newdeck" style="cursor:pointer;">← Retour</a>
-  <h1>🃏 Nouveau deck</h1>
-  <input type="text" id="input-deck-name" placeholder="Nom du deck..." maxlength="30"/>
-  <input type="text" id="input-deck-desc" placeholder="Description courte..." maxlength="60"/>
+  <a class="back" id="back-from-newdeck">← Retour</a>
+  <h1>🃏 Nouveau deck amovible</h1>
+  <input type="text" id="input-deck-name" placeholder="Ex : Les amis de Martin" maxlength="35"/>
+  <input type="text" id="input-deck-desc" placeholder="Description courte..." maxlength="80"/>
   <input type="text" id="input-deck-color" placeholder="Couleur (#hex)" value="#a78bfa"/>
-  <div style="height:20px;border-radius:8px;margin-bottom:12px;" id="color-preview"></div>
-  <button class="btn-green" id="btn-save-new-deck">Créer ce deck</button>
+  <div style="height:18px;border-radius:8px;margin-bottom:12px;" id="color-preview"></div>
+  <button class="btn-green" id="btn-save-new-deck">Enregistrer sur le site</button>
+</div>
+
+<!-- ÉCRAN ADMIN DECK CLASSIQUE -->
+<div class="section hidden" id="screen-admin">
+  <a class="back" id="back-from-admin">← Retour</a>
+  <h1>🔐 Admin — Deck Classique</h1>
+  <p style="color:#aaa;font-size:0.82rem;margin-bottom:12px;">Seul l'administrateur peut ajouter des cartes au deck de base « Classique ».</p>
+  <div id="admin-auth-box">
+    <input type="password" id="admin-pin" placeholder="Code admin (défaut : COCO2026)"/>
+    <button class="btn-primary" id="btn-admin-login">Déverrouiller</button>
+  </div>
+  <div id="admin-panel" class="hidden">
+    <select id="admin-card-type">
+      <option value="answer">Carte réponse (blanche)</option>
+      <option value="question">Carte question (noire, utiliser ___)</option>
+    </select>
+    <textarea id="admin-card-text" rows="3" placeholder="Texte de la carte..."></textarea>
+    <button class="btn-green" id="btn-admin-add-card">Ajouter au deck Classique</button>
+    <div id="admin-stats" style="color:#aaa;font-size:0.85rem;margin-top:8px;"></div>
+  </div>
 </div>
 
 <!-- ÉCRAN LOBBY -->
 <div class="section hidden" id="screen-lobby">
-  <a href="index.html" class="back">← Accueil</a>
   <h1>🃏 Salle d'attente</h1>
   <div class="room-code">
     <div style="color:#aaa;font-size:0.8rem;margin-bottom:6px;">Code de la salle</div>
     <span id="display-room-code">------</span>
-    <div style="color:#aaa;font-size:0.9rem;margin-top:6px;" id="waiting-count"></div>
+    <div style="color:#aaa;font-size:0.88rem;margin-top:6px;" id="waiting-count"></div>
   </div>
   <div id="lobby-players"></div>
-  <div class="status-msg">Partage le code avec tes amis !</div>
   <button class="btn-green hidden" id="btn-start-game">🚀 Lancer la partie</button>
   <button class="btn-red" id="btn-quit-lobby">Quitter la salle</button>
 </div>
 
-<!-- ÉCRAN PHASE ÉCRITURE -->
+<!-- ÉCRAN PHASE D'ÉCRITURE -->
 <div class="section hidden" id="screen-writing">
   <h1>✍️ Phase d'écriture</h1>
-  <p style="color:#aaa;font-size:0.85rem;text-align:center;margin-bottom:16px;">Ajoutez des cartes aux decks dynamiques avant de jouer</p>
-  <div id="writing-deck-btns" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
+  <p style="color:#aaa;font-size:0.85rem;text-align:center;margin-bottom:12px;">
+    Clique sur un tas pour tirer une carte vierge, puis valide-la dans ton éventail en bas.
+  </p>
+  <select id="writing-deck-select"></select>
+  <div class="piles">
+    <div class="pile-card pile-answer" id="pile-answer">💬 Tas Réponses<br><span style="font-size:0.75rem;opacity:0.75;">Carte blanche</span></div>
+    <div class="pile-card pile-question" id="pile-question">❓ Tas Questions<br><span style="font-size:0.75rem;opacity:0.75;">Carte noire</span></div>
+  </div>
+
+  <!-- Carte agrandie / Édition -->
+  <div id="writing-active-card" class="hidden"></div>
+
   <div class="status-msg" id="writing-status"></div>
-  <button class="btn-green hidden" id="btn-end-writing">▶ Lancer la partie</button>
+  <button class="btn-green hidden" id="btn-end-writing">✅ Fin de la phase d'écriture (publier les cartes)</button>
   <button class="btn-red" id="btn-quit-writing">Quitter</button>
+</div>
+
+<!-- ÉVENTAIL DES CARTES VALIDÉES -->
+<div class="fan-bar hidden" id="writing-fan-bar">
+  <div class="fan-label" id="fan-label">Éventail (0 carte validée) — clique pour éditer</div>
+  <div class="fan-scroll" id="fan-cards"></div>
 </div>
 
 <!-- ÉCRAN JEU -->
 <div class="section hidden" id="screen-game">
   <h1>🃏 Bonjour Manger Coco</h1>
   <div id="score-board"></div>
+  <div id="timer-display" class="timer-bar hidden"></div>
   <div id="game-content"></div>
 </div>
 
 <!-- ÉCRAN FIN -->
 <div class="section hidden" id="screen-end">
   <h1>🏆 Fin de partie !</h1>
-  <div id="end-content" style="text-align:center;margin:30px 0;"></div>
+  <div id="end-content" style="text-align:center;margin:24px 0;"></div>
   <button class="btn-primary" onclick="clearSessionAndGoHome()">← Retour à l'accueil</button>
-</div>
-
-<!-- OVERLAY AJOUT CARTE -->
-<div class="overlay hidden" id="overlay-add-card">
-  <div class="overlay-box">
-    <h2 id="overlay-deck-title">Ajouter une carte</h2>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button class="btn-grey" id="overlay-btn-question" style="flex:1;padding:10px;" onclick="setCardType('question')">❓ Question</button>
-      <button class="btn-grey" id="overlay-btn-answer" style="flex:1;padding:10px;" onclick="setCardType('answer')">💬 Réponse</button>
-    </div>
-    <div id="overlay-hint" style="font-size:0.8rem;color:#aaa;margin-bottom:8px;min-height:16px;"></div>
-    <input type="text" id="overlay-card-text" placeholder="Écris ta carte..." maxlength="160"/>
-    <button class="btn-green" onclick="submitNewCard()">Ajouter ✓</button>
-    <button class="btn-grey" onclick="closeOverlay()">Annuler</button>
-  </div>
 </div>
 
 <!-- OVERLAY QUITTER -->
 <div class="overlay hidden" id="overlay-quit">
   <div class="overlay-box">
     <h2>Quitter la partie ?</h2>
-    <p style="color:#aaa;font-size:0.9rem;margin-bottom:20px;">Tu seras retiré de la partie. Si tu es le seul joueur restant, la partie se fermera.</p>
+    <p style="color:#aaa;font-size:0.9rem;margin-bottom:18px;">Tu seras retiré de la partie.</p>
     <button class="btn-red" onclick="confirmQuit()">Oui, quitter</button>
     <button class="btn-grey" onclick="closeQuitOverlay()">Annuler</button>
   </div>
 </div>
 
-<!-- BOUTON QUITTER EN JEU -->
 <button class="quit-btn hidden" id="quit-ingame-btn" onclick="openQuitOverlay()">✕ Quitter</button>
-
-<!-- BOUTONS FLOTTANTS -->
-<div class="floating-btns" id="floating-btns"></div>
 
 <script>
 const firebaseConfig = {
@@ -212,891 +259,433 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-// ═══ DECKS STATIQUES ════════════════════════════
-const STATIC_DECKS = {
-  trash: {
-    name:"🗑️ Trash", color:"#e94560",
-    description:"Humour noir, gras et sans filtre",
-    questions:[
-      "Ce soir, on mange ___.", "J'ai trouvé ___ dans le frigo.",
-      "Le médecin a dit que j'avais besoin de ___.",
-      "Mon pire souvenir d'école : ___.", "À mon enterrement, je veux ___.",
-      "J'ai honte de ___, mais je recommencerais.",
-      "Sur ma tombe, il sera écrit : ___.", "Ce qui me réveille la nuit : ___.",
-      "La dernière chose que j'ai googleée : ___.", "Mon plan B dans la vie, c'est ___.",
-      "Si j'étais président, j'interdirais ___.",
-      "Ce que je ferais avec un million d'euros : ___.",
-      "La phrase que je répète trop souvent : ___.",
-      "___ m'a complètement changé la vie.", "Mon seul talent caché : ___.",
-      "Mon animal de compagnie idéal : ___.",
-      "Ce que je ferais si j'avais 24h à vivre : ___.",
-      "Ma technique secrète pour séduire : ___.",
-      "Entre ___ et ___, j'ai toujours préféré ___.",
-      "Ce matin, j'ai trouvé ___ dans mon ___ et j'ai compris que ___."
-    ],
-    answers:[
-      "des nouilles froides","mon ex","une bouteille de ketchup vide",
-      "pleurer sous la douche","faire semblant de téléphoner",
-      "un cheval en colère","trois cafés d'affilée","regarder le plafond",
-      "mon chat mort","une réunion Zoom en pyjama","ignorer mes notifications",
-      "manger debout au-dessus de l'évier","un certificat médical douteux",
-      "danser seul dans ma cuisine","appeler ma mère",
-      "un documentaire sur les pieuvres","du pain rassis",
-      "faire comme si tout allait bien","une sieste de 4 heures",
-      "des chips au vinaigre","mentir à mon dentiste",
-      "regarder les gens tomber sur YouTube","un euro et des regrets",
-      "oublier pourquoi je suis entré dans cette pièce",
-      "une profonde méditation de 10 secondes","du fromage à 3h du matin",
-      "prétendre ne pas avoir vu le message","ma collection de stylos qui marchent pas",
-      "un câlin forcé","faire du sport demain","une liste de tâches jamais faite",
-      "acheter un truc inutile en ligne","boire de l'eau tiède",
-      "une chanson de karaoké trop ambitieuse","passer l'aspirateur à minuit",
-      "ma fierté","une pizza entière seul","pleurer devant une pub",
-      "insulter les personnages d'une série","un abonnement que j'oublie d'annuler",
-      "faire mine de comprendre","un biscuit tombé par terre (règle des 5 secondes)",
-      "googler mes symptômes à 2h du mat","ma couverture préférée",
-      "un sourire forcé très convaincant","de la mayonnaise industrielle",
-      "me lever du mauvais pied","un texto envoyé par erreur",
-      "l'odeur des livres anciens","un problème d'adulte que je comprends pas"
-    ]
-  },
-  absurde: {
-    name:"🌀 Absurde", color:"#4ecca3",
-    description:"Situations improbables et logique de travers",
-    questions:[
-      "Les scientifiques ont découvert que ___ cause le bonheur.",
-      "Le nouveau sport olympique : ___.",
-      "En 2087, les humains seront remplacés par ___.",
-      "Le gouvernement a interdit ___ sans explication.",
-      "La recette secrète de grand-mère contenait ___.",
-      "Le superhéros dont le monde a besoin : ___.",
-      "Ce que les extraterrestres pensent de la Terre : ___.",
-      "L'invention qui a tout gâché : ___.",
-      "La vraie raison pour laquelle les dinosaures ont disparu : ___.",
-      "Ce que cache réellement la Joconde : ___.",
-      "La solution au réchauffement climatique selon moi : ___.",
-      "Le secret de l'immortalité : ___.",
-      "Ce que pensent vraiment les pigeons : ___.",
-      "La vraie signification de la vie : ___.",
-      "Mon plan pour dominer le monde : ___.",
-      "Le thème de mon mariage : ___.",
-      "Ce qui se passe vraiment quand on éteint la lumière : ___.",
-      "___ rencontre ___ : c'est la fin du monde.",
-      "Dans un monde où ___ est interdit, ___ devient la monnaie d'échange.",
-      "Le jour où ___ a décidé de ___, personne n'était prêt."
-    ],
-    answers:[
-      "un canard en plastique sentient","manger de la colle en réunion",
-      "une imprimante qui marche du premier coup","le wifi des voisins",
-      "un chien qui parle mais dit que des bêtises","42 baguettes de pain",
-      "une pieuvre philosophe","des chaussettes humides",
-      "l'odeur de l'essence","un tournoi de Pierre-Feuille-Ciseaux international",
-      "une licorne fonctionnaire","le silence dans les open spaces",
-      "trois escargots et une mission","une baguette magique en mode économie",
-      "le bouton d'ascenseur pour fermer les portes (qui ne sert à rien)",
-      "une réunion qui aurait pu être un email",
-      "un chat qui fixe le mur à 3h du mat","de la confiture sur une pizza",
-      "un robot qui procrastine","l'esprit de l'escalier",
-      "une grenouille avec un MBA","du papier bulle infini",
-      "un GPS qui insulte poliment","une machine à remonter le temps bloquée en 2007",
-      "un sosie de Napoléon en rollers","une araignée chef cuisinier",
-      "un contrat avec le diable pour du wifi 5G",
-      "une prophétie écrite sur un ticket de caisse","l'ombre d'un nuage pensif",
-      "un hamster stratège","la magie de l'imprimante en panne",
-      "une vache cosmonaute","le dernier biscuit dans la boîte",
-      "un volcan végétarien","la théorie du complot des pigeons",
-      "un dauphin avocat","une alarme incendie pendant un rêve",
-      "le plan secret des chats pour dominer internet",
-      "une cuillère à soupe de mystère"
-    ]
-  }
+const ADMIN_PIN = "COCO2026";
+
+const BASE_CLASSIC_DECK = {
+  id: "classique",
+  name: "🏛️ Classique",
+  description: "Deck de base (cartes gérées par l'admin)",
+  color: "#e2b96f",
+  isBase: true,
+  questions: [
+    "Ce soir, on mange ___.", "Mon pire souvenir d'école : ___.",
+    "La dernière chose que j'ai googleée : ___.", "___ m'a complètement changé la vie.",
+    "Entre ___ et ___, j'ai toujours préféré ___.",
+    "Le jour où ___ a décidé de ___, personne n'était prêt."
+  ],
+  answers: [
+    "des nouilles froides", "mon ex", "un cheval en colère", "une sieste de 4 heures",
+    "du fromage à 3h du matin", "ma fierté", "une pizza entière seul",
+    "un texto envoyé par erreur", "l'esprit de l'escalier", "une cuillère à soupe de mystère",
+    "un GPS qui insulte poliment", "une réunion qui aurait pu être un email",
+    "du papier bulle infini", "un chien qui parle mais dit que des bêtises"
+  ]
 };
 
-// ═══ STATE ══════════════════════════════════════
-let myName='', myId='', roomId='';
-let unsubscribe=null, myHand=[], gameState=null;
-let staticCoeffs={}, dynamicCoeffs={};
-let dynamicDecks={};
-let currentOverlayDeckId=null, currentCardType='answer';
-let dragSrc=null;
-let liveCardsEnabled=false;
-let activeDynamicDeckIds=[];
-// Multi-sélection de cartes (pour questions à plusieurs trous)
-let selectedCards=[]; // tableau ordonné d'indices
+// State
+let myName = '', myId = '', roomId = '';
+let unsubscribe = null, myHand = [], gameState = null;
+let removableDecks = {}; // id -> { name, description, color, questions, answers }
+let baseCounts = { q: 6, a: 10 };
+let removableConfig = {}; // id -> { enabled, q, a, writingPhase }
+let wizardConfig = { rounds: 7, timePerAnswer: 30, liveCards: false };
+let selectedCards = [];
+let dragSrc = null;
+let timerInterval = null;
 
-// ═══ UTILS ══════════════════════════════════════
-function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function genCode(){return Math.random().toString(36).substring(2,8).toUpperCase();}
-function genId(){return Math.random().toString(36).substring(2,12);}
-function showScreen(id){document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
-function normalizeMarker(text){return text.replace(/_+/g,'___');}
-function countBlanks(q){return (q.match(/___/g)||[]).length;}
+// État phase d'écriture
+let writingDrafts = []; // [{ id, deckId, type: 'answer'|'question', segments: [...] }]
+let activeDraft = null; // carte en cours d'agrandissement
+let isEditingActiveDraft = false;
+let currentWritingDeckId = null;
 
-// Rendu de la question avec réponses ou trous vides
-function qHtml(q, answers){
-  // answers peut être undefined, une string (1 trou), ou un tableau
-  const parts = q.split('___');
-  const blanksCount = parts.length - 1;
-  if(!blanksCount) return q;
-  let ansArr = [];
-  if(Array.isArray(answers)) ansArr = answers;
-  else if(typeof answers === 'string') ansArr = [answers];
+const shuffle = arr => { const a = [...arr]; for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const genCode = () => Math.random().toString(36).substring(2,8).toUpperCase();
+const genId = () => Math.random().toString(36).substring(2,12);
+const showScreen = id => { document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); };
+const countBlanks = q => (q.match(/___/g)||[]).length;
 
+function qHtml(q, answers) {
+  const parts = String(q || '').split('___');
+  const blanks = parts.length - 1;
+  if (!blanks) return q || '';
+  const ansArr = Array.isArray(answers) ? answers : (typeof answers === 'string' ? [answers] : []);
   return parts.map((part, i) => {
-    if(i === blanksCount) return part;
+    if (i === blanks) return part;
     const ans = ansArr[i];
     const slot = ans
       ? `<span class="tippex">${ans}</span>`
-      : (blanksCount > 1
-          ? `<span class="blank-slot-numbered">${i+1}</span>`
-          : `<span class="blank-slot">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`);
+      : (blanks > 1 ? `<span class="blank-slot-numbered">${i+1}</span>` : `<span class="blank-slot">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`);
     return part + slot;
   }).join('');
 }
 
-// ═══ SESSION ════════════════════════════════════
-function saveSession(){localStorage.setItem('coco_session',JSON.stringify({myId,myName,roomId}));}
-function loadSession(){try{const s=localStorage.getItem('coco_session');return s?JSON.parse(s):null;}catch{return null;}}
-function clearSession(){localStorage.removeItem('coco_session');}
-window.clearSessionAndGoHome=()=>{clearSession();location.href='index.html';};
+// Session
+function saveSession(){ localStorage.setItem('coco_session', JSON.stringify({ myId, myName, roomId })); }
+function loadSession(){ try { return JSON.parse(localStorage.getItem('coco_session')); } catch { return null; } }
+function clearSession(){ localStorage.removeItem('coco_session'); }
+window.clearSessionAndGoHome = () => { clearSession(); location.href = 'index.html'; };
 
-// ═══ QUITTER ════════════════════════════════════
-function openQuitOverlay(){document.getElementById('overlay-quit').classList.remove('hidden');}
-window.openQuitOverlay=openQuitOverlay;
-window.closeQuitOverlay=()=>{document.getElementById('overlay-quit').classList.add('hidden');};
-
-window.confirmQuit=async()=>{
-  closeQuitOverlay();
-  await quitRoom();
-};
-
-async function quitRoom(){
-  if(!roomId||!myId) { clearSessionAndGoHome(); return; }
-  try {
-    const doc = await db.collection('rooms').doc(roomId).get();
-    if(!doc.exists){ clearSessionAndGoHome(); return; }
-    const data = doc.data();
-    const players = {...data.players};
-    delete players[myId];
-    const remaining = Object.keys(players).length;
-
-    if(remaining === 0){
-      // Ferme la partie
-      await db.collection('rooms').doc(roomId).update({status:'ended', finalWinner:null, players});
-    } else {
-      const updates = {players};
-      // Si c'était le czar, passe au prochain
-      if(data.czar === myId){
-        updates.czar = Object.keys(players)[0];
-      }
-      // Si c'était l'hôte, passe au prochain
-      if(data.host === myId){
-        updates.host = Object.keys(players)[0];
-      }
-      // Retire les soumissions du joueur qui part
-      if(data.submissions?.[myId]){
-        const subs = {...data.submissions};
-        delete subs[myId];
-        updates.submissions = subs;
-      }
-      await db.collection('rooms').doc(roomId).update(updates);
-    }
-  } catch(e){ console.error(e); }
-  if(unsubscribe) unsubscribe();
-  clearSession();
-  location.href='index.html';
-}
-
-// Boutons quitter dans lobby et writing
-document.getElementById('btn-quit-lobby').addEventListener('click', openQuitOverlay);
-document.getElementById('btn-quit-writing').addEventListener('click', openQuitOverlay);
-
-// ═══ ALGORITHME PROPORTIONS ═════════════════════
-function buildDeck(coeffMap, allDecks){
-  const active=Object.entries(coeffMap).filter(([,v])=>v>0);
-  if(!active.length) return {questions:[],answers:[]};
-  let mfQ=Infinity, mfA=Infinity;
-  for(const [k,c] of active){
-    mfQ=Math.min(mfQ,allDecks[k].questions.length/c);
-    mfA=Math.min(mfA,allDecks[k].answers.length/c);
+// Chargement decks (Classique + admin overrides + decks amovibles)
+async function loadAllDecks() {
+  const baseDoc = await db.collection('base_decks').doc('classique').get();
+  if (baseDoc.exists) {
+    const d = baseDoc.data();
+    BASE_CLASSIC_DECK.questions = d.questions?.length ? d.questions : BASE_CLASSIC_DECK.questions;
+    BASE_CLASSIC_DECK.answers = d.answers?.length ? d.answers : BASE_CLASSIC_DECK.answers;
   }
-  const q=[], a=[];
-  for(const [k,c] of active){
-    q.push(...shuffle(allDecks[k].questions).slice(0,Math.floor(c*mfQ)));
-    a.push(...shuffle(allDecks[k].answers).slice(0,Math.floor(c*mfA)));
-  }
-  return {questions:shuffle(q), answers:shuffle(a)};
-}
-function mergeCoeffs(){
-  const m={};
-  for(const [k,v] of Object.entries(staticCoeffs)) if(v>0) m[k]=v;
-  for(const [k,v] of Object.entries(dynamicCoeffs)) if(v>0) m[k]=v;
-  return m;
-}
-function allDecksMap(){ return {...STATIC_DECKS,...dynamicDecks}; }
-function previewText(){
-  const merged=mergeCoeffs();
-  const active=Object.entries(merged).filter(([,v])=>v>0);
-  if(!active.length) return "Sélectionne au moins un deck";
-  const all=allDecksMap();
-  let mfQ=Infinity,mfA=Infinity;
-  for(const [k,c] of active){if(!all[k])continue;mfQ=Math.min(mfQ,all[k].questions.length/c);mfA=Math.min(mfA,all[k].answers.length/c);}
-  const tQ=active.reduce((s,[k,c])=>s+Math.floor(c*mfQ),0);
-  const tA=active.reduce((s,[k,c])=>s+Math.floor(c*mfA),0);
-  return `→ ${tQ} cartes questions · ${tA} cartes réponses`;
+  const snap = await db.collection('dynamic_decks').get();
+  removableDecks = {};
+  snap.forEach(doc => { removableDecks[doc.id] = { id: doc.id, ...doc.data() }; });
 }
 
-// ═══ INIT ════════════════════════════════════════
-async function init(){
-  const session=loadSession();
-  if(session?.roomId&&session?.myId){
-    const doc=await db.collection('rooms').doc(session.roomId).get();
-    if(doc.exists){
-      const data=doc.data();
-      if(data.players?.[session.myId]&&data.status!=='ended'){
-        myId=session.myId;myName=session.myName;roomId=session.roomId;
-        document.getElementById('display-room-code').textContent=roomId;
-        await loadDynamicDecks();
-        listenRoom();return;
-      }
-    }
-    clearSession();
-  }
-  await loadDynamicDecks();
-  showScreen('screen-join');
-}
-
-async function loadDynamicDecks(){
-  const snap=await db.collection('dynamic_decks').get();
-  dynamicDecks={};
-  snap.forEach(doc=>{dynamicDecks[doc.id]={...doc.data(),id:doc.id};});
-}
-
-// ═══ DECK SELECTORS ══════════════════════════════
-function renderDeckSelectors(){
-  Object.keys(STATIC_DECKS).forEach(k=>{staticCoeffs[k]=0;});
-  const sc=document.getElementById('deck-selector-static');
-  sc.innerHTML='';
-  Object.entries(STATIC_DECKS).forEach(([k,d])=>{sc.appendChild(makeDeckRow(k,d,'static'));});
-  Object.keys(dynamicDecks).forEach(k=>{dynamicCoeffs[k]=0;});
-  renderDynamicDeckSelector();
-}
-function renderDynamicDeckSelector(){
-  const dc=document.getElementById('deck-selector-dynamic');
-  dc.innerHTML='';
-  if(!Object.keys(dynamicDecks).length){
-    dc.innerHTML='<p style="color:#666;font-size:0.85rem;margin-bottom:8px;">Aucun deck dynamique pour l\'instant</p>';return;
-  }
-  Object.entries(dynamicDecks).forEach(([k,d])=>{
-    if(!dynamicCoeffs[k])dynamicCoeffs[k]=0;
-    dc.appendChild(makeDeckRow(k,d,'dynamic'));
-  });
-}
-function makeDeckRow(k,d,type){
-  const div=document.createElement('div');
-  div.className='deck-row';div.style.borderColor=d.color||'#333';
-  const qLen=d.questions?.length||0,aLen=d.answers?.length||0;
-  div.innerHTML=`
-    <div class="deck-title" style="color:${d.color||'#e2b96f'}">${d.name}</div>
-    <div class="deck-desc">${d.description||''}</div>
-    <div class="counter">
-      <button onclick="changeCoeff('${k}','${type}',-1)">−</button>
-      <span id="coeff-${k}">0</span>
-      <button onclick="changeCoeff('${k}','${type}',1)">+</button>
-    </div>
-    <div class="deck-info">${qLen} questions · ${aLen} réponses</div>`;
-  return div;
-}
-window.changeCoeff=(k,type,delta)=>{
-  if(type==='static')staticCoeffs[k]=Math.max(0,(staticCoeffs[k]||0)+delta);
-  else dynamicCoeffs[k]=Math.max(0,(dynamicCoeffs[k]||0)+delta);
-  document.getElementById(`coeff-${k}`).textContent=type==='static'?staticCoeffs[k]:dynamicCoeffs[k];
-  document.getElementById('deck-preview').textContent=previewText();
-};
-
-// ═══ NOUVEAU DECK ════════════════════════════════
-document.getElementById('btn-new-deck').addEventListener('click',()=>showScreen('screen-new-deck'));
-document.getElementById('back-from-newdeck').addEventListener('click',()=>showScreen('screen-settings'));
-document.getElementById('input-deck-color').addEventListener('input',e=>{
-  document.getElementById('color-preview').style.background=e.target.value;
+// Admin Deck Classique
+document.getElementById('btn-open-admin').addEventListener('click', async () => {
+  await loadAllDecks();
+  updateAdminStats();
+  showScreen('screen-admin');
 });
-document.getElementById('color-preview').style.background='#a78bfa';
-document.getElementById('btn-save-new-deck').addEventListener('click',async()=>{
-  const name=document.getElementById('input-deck-name').value.trim();
-  const desc=document.getElementById('input-deck-desc').value.trim();
-  const color=document.getElementById('input-deck-color').value.trim()||'#a78bfa';
-  if(!name)return alert("Donne un nom au deck !");
-  const ref=await db.collection('dynamic_decks').add({name,description:desc,color,questions:[],answers:[],createdAt:new Date()});
-  dynamicDecks[ref.id]={id:ref.id,name,description:desc,color,questions:[],answers:[]};
-  dynamicCoeffs[ref.id]=0;
-  showScreen('screen-settings');
-  renderDynamicDeckSelector();
-  document.getElementById('deck-preview').textContent=previewText();
+document.getElementById('back-from-admin').addEventListener('click', () => showScreen('screen-join'));
+document.getElementById('btn-admin-login').addEventListener('click', () => {
+  if (document.getElementById('admin-pin').value === ADMIN_PIN) {
+    document.getElementById('admin-auth-box').classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+    updateAdminStats();
+  } else alert("Code admin incorrect.");
+});
+function updateAdminStats() {
+  document.getElementById('admin-stats').textContent =
+    `Classique : ${BASE_CLASSIC_DECK.questions.length} questions · ${BASE_CLASSIC_DECK.answers.length} réponses`;
+}
+document.getElementById('btn-admin-add-card').addEventListener('click', async () => {
+  const type = document.getElementById('admin-card-type').value;
+  let text = document.getElementById('admin-card-text').value.trim();
+  if (!text) return alert("Écris le texte de la carte.");
+  if (type === 'question') {
+    text = text.replace(/_+/g, '___');
+    if (!text.includes('___')) return alert("Ajoute au moins un trou (___) pour une question.");
+  }
+  const field = type === 'question' ? 'questions' : 'answers';
+  const nextArr = [...BASE_CLASSIC_DECK[field], text];
+  await db.collection('base_decks').doc('classique').set({ [field]: nextArr }, { merge: true });
+  BASE_CLASSIC_DECK[field] = nextArr;
+  document.getElementById('admin-card-text').value = '';
+  updateAdminStats();
+  alert("Carte ajoutée au deck Classique !");
 });
 
-// ═══ CRÉER PARTIE ════════════════════════════════
-document.getElementById('btn-create').addEventListener('click',()=>{
-  myName=document.getElementById('input-player-name').value.trim();
-  if(!myName)return alert("Entre ton prénom !");
-  renderDeckSelectors();
-  showScreen('screen-settings');
+// Wizard Étape 1 -> Étape 2
+document.getElementById('btn-create').addEventListener('click', async () => {
+  myName = document.getElementById('input-player-name').value.trim();
+  if (!myName) return alert("Entre ton prénom !");
+  await loadAllDecks();
+  showScreen('screen-settings-step1');
 });
-document.getElementById('btn-confirm-settings').addEventListener('click',async()=>{
-  const merged=mergeCoeffs();
-  if(!Object.values(merged).some(v=>v>0))return alert("Sélectionne au moins un deck !");
-  const all=allDecksMap();
-  const {questions,answers}=buildDeck(merged,all);
-  if(questions.length<3)return alert("Pas assez de cartes questions !");
-  if(answers.length<14)return alert("Pas assez de cartes réponses !");
-  const points=parseInt(document.getElementById('select-points').value);
-  const writingPhase=document.getElementById('toggle-writing').checked;
-  const liveCards=document.getElementById('toggle-live-cards').checked;
-  const activeDynIds=Object.entries(dynamicCoeffs).filter(([,v])=>v>0).map(([k])=>k);
-  roomId=genCode();myId=genId();
-  const myCards=answers.splice(0,7);
-  await db.collection('rooms').doc(roomId).set({
-    status:writingPhase?'writing':'lobby',
-    pointsToWin:points,liveCards,activeDynamicDeckIds:activeDynIds,
-    players:{[myId]:{name:myName,score:0,hand:myCards}},
-    host:myId,questionDeck:questions,answerDeck:answers,
-    currentQuestion:null,submissions:{},czar:myId,round:0,
-    revealIndex:-1,rankingOrder:[],createdAt:new Date()
-  });
-  saveSession();
-  document.getElementById('display-room-code').textContent=roomId;
-  if(writingPhase)showScreen('screen-writing');
-  else showScreen('screen-lobby');
-  listenRoom();
+document.getElementById('back-step1').addEventListener('click', () => showScreen('screen-join'));
+document.getElementById('btn-go-step2').addEventListener('click', () => {
+  wizardConfig.rounds = parseInt(document.getElementById('select-rounds').value, 10) || 7;
+  wizardConfig.timePerAnswer = Math.max(10, parseInt(document.getElementById('input-time-per-answer').value, 10) || 30);
+  wizardConfig.liveCards = document.getElementById('toggle-live-cards').checked;
+  renderStep2Decks();
+  showScreen('screen-settings-step2');
 });
+document.getElementById('back-step2').addEventListener('click', () => showScreen('screen-settings-step1'));
 
-// ═══ REJOINDRE ═══════════════════════════════════
-document.getElementById('btn-join').addEventListener('click',async()=>{
-  myName=document.getElementById('input-player-name').value.trim();
-  const code=document.getElementById('input-room-code').value.trim().toUpperCase();
-  if(!myName)return alert("Entre ton prénom !");
-  if(!code)return alert("Entre un code !");
-  const doc=await db.collection('rooms').doc(code).get();
-  if(!doc.exists)return alert("Salle introuvable !");
-  const data=doc.data();
-  if(data.status!=='lobby'&&data.status!=='writing')return alert("La partie a déjà commencé !");
-  roomId=code;myId=genId();
-  const deck=[...data.answerDeck];
-  const myCards=deck.splice(0,7);
-  await db.collection('rooms').doc(roomId).update({
-    [`players.${myId}`]:{name:myName,score:0,hand:myCards},
-    answerDeck:deck
-  });
-  saveSession();
-  document.getElementById('display-room-code').textContent=roomId;
-  showScreen('screen-lobby');
-  listenRoom();
-});
+function renderStep2Decks() {
+  const maxBQ = BASE_CLASSIC_DECK.questions.length;
+  const maxBA = BASE_CLASSIC_DECK.answers.length;
+  baseCounts.q = Math.min(baseCounts.q, maxBQ);
+  baseCounts.a = Math.min(baseCounts.a, maxBA);
 
-// ═══ LISTENER ════════════════════════════════════
-function listenRoom(){
-  if(unsubscribe)unsubscribe();
-  unsubscribe=db.collection('rooms').doc(roomId).onSnapshot(async doc=>{
-    if(!doc.exists)return;
-    gameState=doc.data();
-    myHand=gameState.players[myId]?.hand||[];
-    liveCardsEnabled=gameState.liveCards||false;
-    activeDynamicDeckIds=gameState.activeDynamicDeckIds||[];
-
-    // Fermeture auto si 1 joueur restant en cours de partie
-    const playerCount=Object.keys(gameState.players||{}).length;
-    const inGame=['playing','revealing','ranking','round_result'].includes(gameState.status);
-    if(inGame && playerCount<=1 && myId===Object.keys(gameState.players)[0]){
-      await db.collection('rooms').doc(roomId).update({status:'ended',finalWinner:myId});
-      return;
-    }
-
-    // Bouton quitter en jeu
-    const qBtn=document.getElementById('quit-ingame-btn');
-    const showQuit=['playing','revealing','ranking','round_result','writing','lobby'].includes(gameState.status);
-    if(showQuit)qBtn.classList.remove('hidden');
-    else qBtn.classList.add('hidden');
-
-    const s=gameState.status;
-    if(s==='writing')renderWritingPhase(gameState);
-    else if(s==='lobby')renderLobby(gameState);
-    else if(s==='playing')renderGame(gameState);
-    else if(s==='revealing')renderReveal(gameState);
-    else if(s==='ranking')renderRanking(gameState);
-    else if(s==='round_result')renderRoundResult(gameState);
-    else if(s==='ended')renderEnd(gameState);
-    renderFloatingBtns();
-  });
-}
-
-// ═══ PHASE ÉCRITURE ══════════════════════════════
-function renderWritingPhase(state){
-  showScreen('screen-writing');
-  const btns=document.getElementById('writing-deck-btns');
-  btns.innerHTML='';
-  (state.activeDynamicDeckIds||[]).forEach(did=>{
-    const d=dynamicDecks[did];if(!d)return;
-    const b=document.createElement('button');
-    b.style.cssText=`background:${d.color};color:#1a1a2e;border-radius:20px;padding:8px 16px;border:none;cursor:pointer;font-weight:bold;font-size:0.85rem;width:auto;margin:0;`;
-    b.textContent=`+ ${d.name}`;b.onclick=()=>openOverlay(did);
-    btns.appendChild(b);
-  });
-  document.getElementById('writing-status').textContent=
-    myId===state.host?'Tu peux lancer la partie quand tu veux.':'En attente que l\'hôte lance la partie...';
-  const btnEnd=document.getElementById('btn-end-writing');
-  if(myId===state.host)btnEnd.classList.remove('hidden');
-  else btnEnd.classList.add('hidden');
-}
-document.getElementById('btn-end-writing').addEventListener('click',async()=>{
-  await db.collection('rooms').doc(roomId).update({status:'lobby'});
-});
-
-// ═══ LOBBY ═══════════════════════════════════════
-function renderLobby(state){
-  showScreen('screen-lobby');
-  const ids=Object.keys(state.players);
-  document.getElementById('lobby-players').innerHTML=ids.map(id=>`
-    <div class="player-item">
-      <span>${state.players[id].name}</span>
-      <span class="badge ${id===state.host?'badge-gold':'badge-grey'}">${id===state.host?'Hôte':'Joueur'}</span>
-    </div>`).join('');
-  document.getElementById('waiting-count').textContent=`${ids.length} joueur(s)`;
-  const btn=document.getElementById('btn-start-game');
-  if(myId===state.host){
-    btn.classList.remove('hidden');
-    btn.textContent=ids.length>=2?'🚀 Lancer la partie':'⏳ En attente...';
-  }
-}
-document.getElementById('btn-start-game').addEventListener('click',async()=>{
-  const doc=await db.collection('rooms').doc(roomId).get();
-  const data=doc.data();
-  if(Object.keys(data.players).length<2)return alert("Il faut au moins 2 joueurs !");
-  const qd=[...data.questionDeck];
-  const fq=qd.shift();
-  await db.collection('rooms').doc(roomId).update({
-    status:'playing',currentQuestion:fq,questionDeck:qd,
-    czar:data.host,submissions:{},round:1,revealIndex:-1
-  });
-});
-
-// ═══ SCOREBOARD ══════════════════════════════════
-function renderScoreboard(state){
-  const sorted=Object.entries(state.players).sort((a,b)=>b[1].score-a[1].score);
-  document.getElementById('score-board').innerHTML=`
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;justify-content:center;">
-      ${sorted.map(([id,p])=>`
-        <div style="background:#16213e;border-radius:8px;padding:8px 14px;text-align:center;border:1px solid ${id===state.czar?'#e2b96f':'#333'}">
-          <div style="font-size:0.8rem;color:#aaa;">${p.name}${id===state.czar?' 👑':''}</div>
-          <div style="font-size:1.2rem;font-weight:bold;color:#4ecca3;">${p.score} pts</div>
-        </div>`).join('')}
-    </div>`;
-}
-
-// ═══ JEU — SOUMISSION ════════════════════════════
-function renderGame(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const isCzar=myId===state.czar;
-  const subs=state.submissions||{};
-  const nonCzar=Object.keys(state.players).filter(id=>id!==state.czar);
-  const pending=nonCzar.filter(id=>!subs[id]);
-  const blanks=countBlanks(state.currentQuestion);
-
-  const waitingHtml=`
-    <div class="waiting-players">
-      ${nonCzar.map(id=>`
-        <div class="waiting-chip ${subs[id]?'done':''}">
-          ${state.players[id].name} ${subs[id]?'✓':'…'}
-        </div>`).join('')}
-    </div>`;
-
-  const qHtmlStr=`<div class="card-question">${qHtml(state.currentQuestion)}</div>`;
-
-  if(isCzar){
-    if(pending.length>0){
-      document.getElementById('game-content').innerHTML=`
-        ${qHtmlStr}
-        <div class="status-msg">Tu es le maître du jeu 👑<br>En attente des réponses...</div>
-        ${waitingHtml}`;
-    } else {
-      const cards=Object.entries(subs);
-      const shuffled=shuffle(cards);
-      db.collection('rooms').doc(roomId).update({
-        status:'revealing',
-        revealOrder:shuffled.map(([pid])=>pid),
-        revealIndex:0
-      });
-    }
-  } else {
-    if(subs[myId]!==undefined){
-      // Affiche la question avec les réponses soumises
-      const submitted=subs[myId];
-      const ansArr=Array.isArray(submitted)?submitted:[submitted];
-      document.getElementById('game-content').innerHTML=`
-        <div class="card-question">${qHtml(state.currentQuestion,ansArr)}</div>
-        <div class="status-msg">Carte(s) envoyée(s) ✅</div>
-        ${waitingHtml}`;
-    } else {
-      // Sélection — gère multi-trous
-      selectedCards=[];
-      const needCount=blanks;
-      document.getElementById('game-content').innerHTML=`
-        ${qHtmlStr}
-        <div class="status-msg" id="pick-status">
-          ${needCount>1?`Choisis ${needCount} cartes dans l'ordre`:'Choisis une carte à jouer'}
-        </div>
-        <div class="hand" id="hand-cards">
-          ${myHand.map((c,i)=>`
-            <div class="card-answer" onclick="selectCard(${i})" id="card-${i}">
-              ${c}
-            </div>`).join('')}
-        </div>
-        <button class="btn-green hidden" id="btn-submit" onclick="submitCard()">
-          ${needCount>1?`Jouer ces ${needCount} cartes ✓`:'Jouer cette carte ✓'}
-        </button>`;
-    }
-  }
-}
-
-// Sélection multi-cartes
-window.selectCard=(i)=>{
-  const state=gameState;
-  const blanks=countBlanks(state.currentQuestion);
-  const pos=selectedCards.indexOf(i);
-
-  if(pos!==-1){
-    // Désélectionner
-    selectedCards.splice(pos,1);
-  } else {
-    if(selectedCards.length>=blanks) return; // déjà assez
-    selectedCards.push(i);
-  }
-
-  // Mise à jour visuelle
-  myHand.forEach((_,idx)=>{
-    const el=document.getElementById(`card-${idx}`);
-    if(!el)return;
-    el.classList.remove('selected','selected-2');
-    // Retire les badges
-    el.querySelectorAll('.card-order-badge').forEach(b=>b.remove());
-    const order=selectedCards.indexOf(idx);
-    if(order!==-1){
-      el.classList.add(order===0?'selected':'selected-2');
-      if(blanks>1){
-        const badge=document.createElement('span');
-        badge.className=`card-order-badge badge-${order+1}`;
-        badge.textContent=order+1;
-        el.appendChild(badge);
-      }
-    }
-  });
-
-  // Mise à jour de la question preview
-  const ansPreview=selectedCards.map(idx=>myHand[idx]);
-  const qEl=document.querySelector('.card-question');
-  if(qEl) qEl.innerHTML=qHtml(state.currentQuestion, ansPreview);
-
-  // Bouton soumettre
-  const btn=document.getElementById('btn-submit');
-  if(btn) btn.classList.toggle('hidden', selectedCards.length<blanks);
-
-  // Status
-  const statusEl=document.getElementById('pick-status');
-  if(statusEl){
-    if(blanks>1) statusEl.textContent=`${selectedCards.length}/${blanks} cartes sélectionnées`;
-  }
-};
-
-window.submitCard=async()=>{
-  if(!selectedCards.length)return;
-  const state=gameState;
-  const blanks=countBlanks(state.currentQuestion);
-  if(selectedCards.length<blanks)return;
-  const submission=blanks===1?myHand[selectedCards[0]]:selectedCards.map(i=>myHand[i]);
-  await db.collection('rooms').doc(roomId).update({
-    [`submissions.${myId}`]:submission
-  });
-  selectedCards=[];
-};
-
-// ═══ PHASE REVEAL ════════════════════════════════
-function submissionText(sub){
-  if(Array.isArray(sub))return sub.join(' · ');
-  return sub;
-}
-
-function renderReveal(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const isCzar=myId===state.czar;
-  const order=state.revealOrder||[];
-  const idx=state.revealIndex||0;
-  const subs=state.submissions||{};
-  const revealed=order.slice(0,idx);
-  const total=order.length;
-  const qHtmlStr=`<div class="card-question">${qHtml(state.currentQuestion)}</div>`;
-
-  const revealedHtml=revealed.length>0?`
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;justify-content:center;">
-      ${revealed.map(pid=>`
-        <div style="background:#16213e;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:0.85rem;max-width:180px;text-align:center;">
-          ${submissionText(subs[pid])}
-        </div>`).join('')}
-    </div>`:'';
-
-  if(idx>=total){
-    if(isCzar){
-      const rankingOrder=order.map(pid=>pid);
-      db.collection('rooms').doc(roomId).update({status:'ranking',rankingOrder});
-    } else {
-      document.getElementById('game-content').innerHTML=`
-        ${qHtmlStr}
-        <div class="status-msg">Toutes les cartes ont été révélées !<br>Le maître du jeu classe...</div>
-        ${revealedHtml}`;
-    }
-    return;
-  }
-
-  const currentSub=subs[order[idx]];
-  const currentText=submissionText(currentSub);
-  const currentAns=Array.isArray(currentSub)?currentSub:[currentSub];
-
-  if(isCzar){
-    document.getElementById('game-content').innerHTML=`
-      <div class="card-question">${qHtml(state.currentQuestion,currentAns)}</div>
-      <div class="card-counter">${idx+1} / ${total} — clique pour continuer →</div>
-      <div class="big-card" onclick="nextReveal()">${currentText}</div>
-      ${revealedHtml}`;
-  } else {
-    document.getElementById('game-content').innerHTML=`
-      <div class="card-question">${qHtml(state.currentQuestion,currentAns)}</div>
-      <div class="card-counter">${idx+1} / ${total}</div>
-      <div class="big-card" style="cursor:default;pointer-events:none;">${currentText}</div>
-      ${revealedHtml}`;
-  }
-}
-window.nextReveal=async()=>{
-  await db.collection('rooms').doc(roomId).update({revealIndex:(gameState.revealIndex||0)+1});
-};
-
-// ═══ PHASE RANKING ═══════════════════════════════
-function renderRanking(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const isCzar=myId===state.czar;
-  const order=state.rankingOrder||[];
-  const subs=state.submissions||{};
-  const qHtmlStr=`<div class="card-question">${qHtml(state.currentQuestion)}</div>`;
-
-  if(isCzar){
-    const likedId=state.likedCard||null;
-    document.getElementById('game-content').innerHTML=`
-      ${qHtmlStr}
-      <div class="status-msg">Glisse pour classer · Double-clique pour choisir le gagnant 💛</div>
-      <div class="ranking-area" id="ranking-area">
-        ${order.map(pid=>`
-          <div class="rank-card ${pid===likedId?'liked':''}"
-            draggable="true" id="rcard-${pid}" data-pid="${pid}"
-            ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dropCard(event)"
-            ondblclick="likeCard('${pid}')">
-            ${submissionText(subs[pid])}
-            ${pid===likedId?'<div style="font-size:1.2rem;margin-top:4px;">💛</div>':''}
-          </div>`).join('')}
+  document.getElementById('deck-selector-base').innerHTML = `
+    <div class="deck-row" style="border-color:#e2b96f;">
+      <div class="deck-header"><strong>${BASE_CLASSIC_DECK.name}</strong><span class="badge badge-gold">Base</span></div>
+      <div style="font-size:0.8rem;color:#aaa;">Stock : ${maxBQ} Q · ${maxBA} R</div>
+      <div class="deck-grid">
+        <div><label>Cartes questions</label><input type="number" id="base-q" min="0" max="${maxBQ}" value="${baseCounts.q}"></div>
+        <div><label>Cartes réponses</label><input type="number" id="base-a" min="0" max="${maxBA}" value="${baseCounts.a}"></div>
       </div>
-      ${likedId
-        ?`<button class="btn-green" onclick="confirmWinner('${likedId}')">Choisir cette carte ✓</button>`
-        :'<div class="status-msg">Double-clique pour liker</div>'}`;
-  } else {
-    const likedId=state.likedCard||null;
-    document.getElementById('game-content').innerHTML=`
-      ${qHtmlStr}
-      <div class="status-msg">Le maître du jeu classe les cartes...</div>
-      <div class="ranking-area" style="pointer-events:none;">
-        ${order.map(pid=>`
-          <div class="rank-card ${pid===likedId?'liked':''}" style="cursor:default;">
-            ${submissionText(subs[pid])}
-            ${pid===likedId?'<div style="font-size:1.2rem;margin-top:4px;">💛</div>':''}
-          </div>`).join('')}
-      </div>`;
-  }
-}
-window.dragStart=(e)=>{dragSrc=e.target.closest('.rank-card');};
-window.dragOver=(e)=>{e.preventDefault();};
-window.dropCard=async(e)=>{
-  e.preventDefault();
-  const target=e.target.closest('.rank-card');
-  if(!target||!dragSrc||target===dragSrc)return;
-  const order=[...gameState.rankingOrder];
-  const from=order.indexOf(dragSrc.dataset.pid);
-  const to=order.indexOf(target.dataset.pid);
-  order.splice(from,1);order.splice(to,0,dragSrc.dataset.pid);
-  await db.collection('rooms').doc(roomId).update({rankingOrder:order});
-};
-window.likeCard=async(pid)=>{
-  await db.collection('rooms').doc(roomId).update({likedCard:pid});
-};
-window.confirmWinner=async(winnerId)=>{ await czarPickWinner(winnerId); };
-
-// ═══ CZAR CHOISIT ════════════════════════════════
-async function czarPickWinner(winnerId){
-  const state=gameState;
-  const newScore=(state.players[winnerId].score||0)+1;
-  const answerDeck=[...state.answerDeck];
-  const blanks=countBlanks(state.currentQuestion);
-  const updates={
-    status:newScore>=state.pointsToWin?'ended':'round_result',
-    roundWinner:winnerId,
-    [`players.${winnerId}.score`]:newScore,
-    likedCard:null
-  };
-  if(newScore>=state.pointsToWin)updates.finalWinner=winnerId;
-
-  for(const pid of Object.keys(state.players)){
-    if(pid!==state.czar){
-      const played=state.submissions[pid];
-      const playedArr=Array.isArray(played)?played:[played];
-      const nh=state.players[pid].hand.filter(c=>!playedArr.includes(c));
-      // Recharge autant de cartes que de trous joués
-      for(let i=0;i<playedArr.length;i++){
-        const nc=answerDeck.shift()||shuffle(Object.values(STATIC_DECKS).flatMap(d=>d.answers))[0];
-        nh.push(nc);
-      }
-      updates[`players.${pid}.hand`]=nh;
-    }
-  }
-  updates.answerDeck=answerDeck;
-  await db.collection('rooms').doc(roomId).update(updates);
-}
-
-// ═══ RÉSULTAT MANCHE ═════════════════════════════
-function renderRoundResult(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const winner=state.players[state.roundWinner];
-  const isNextCzar=myId===state.roundWinner;
-  const winSub=state.submissions[state.roundWinner];
-  const winAns=Array.isArray(winSub)?winSub:[winSub];
-  const allCards=Object.entries(state.submissions||{});
-  document.getElementById('game-content').innerHTML=`
-    <div class="card-question">${qHtml(state.currentQuestion,winAns)}</div>
-    <div style="text-align:center;margin-bottom:12px;color:#e2b96f;font-weight:bold;">🏆 ${winner.name} gagne cette manche !</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px;">
-      ${allCards.map(([pid,sub])=>`
-        <div class="rank-card ${pid===state.roundWinner?'liked':''}" style="cursor:default;">
-          ${submissionText(sub)}
-          <div class="author">${state.players[pid]?.name||'?'}</div>
-          ${pid===state.roundWinner?'<div style="font-size:1rem;">🏆</div>':''}
-        </div>`).join('')}
-    </div>
-    ${isNextCzar
-      ?`<button class="btn-green" onclick="nextRound()">Manche suivante →</button>`
-      :`<div class="status-msg">${winner.name} prépare la prochaine manche...</div>`}`;
-}
-window.nextRound=async()=>{
-  const state=gameState;
-  let qd=[...state.questionDeck];
-  if(state.liveCards&&state.activeDynamicDeckIds?.length){
-    await loadDynamicDecks();
-    let newQ=[],newA=[];
-    for(const did of state.activeDynamicDeckIds){
-      const d=dynamicDecks[did];
-      if(d){newQ.push(...d.questions);newA.push(...d.answers);}
-    }
-    const existingQ=new Set([...qd,...(state.usedQuestions||[])]);
-    const existingA=new Set([...(state.answerDeck||[])]);
-    const freshQ=newQ.filter(q=>!existingQ.has(q));
-    const freshA=newA.filter(a=>!existingA.has(a));
-    if(freshQ.length)qd.push(...shuffle(freshQ));
-  }
-  if(!qd.length){
-    await db.collection('rooms').doc(roomId).update({status:'ended',finalWinner:state.roundWinner});
-    return;
-  }
-  const nq=qd.shift();
-  await db.collection('rooms').doc(roomId).update({
-    status:'playing',currentQuestion:nq,questionDeck:qd,
-    czar:state.roundWinner,submissions:{},round:(state.round||0)+1,
-    revealIndex:-1,rankingOrder:[],likedCard:null
-  });
-};
-
-// ═══ FIN ═════════════════════════════════════════
-function renderEnd(state){
-  clearSession();
-  showScreen('screen-end');
-  if(!state.finalWinner||!state.players[state.finalWinner]){
-    document.getElementById('end-content').innerHTML=`<div style="font-size:1.2rem;color:#aaa;">La partie s'est terminée.</div>`;
-    return;
-  }
-  const winner=state.players[state.finalWinner];
-  const sorted=Object.values(state.players).sort((a,b)=>b.score-a.score);
-  document.getElementById('end-content').innerHTML=`
-    <div style="font-size:3rem;margin-bottom:12px;">🏆</div>
-    <div style="font-size:1.5rem;font-weight:bold;color:#e2b96f;margin-bottom:20px;">${winner.name} a gagné !</div>
-    <div style="background:#16213e;border-radius:12px;padding:16px;margin-bottom:20px;">
-      ${sorted.map((p,i)=>`
-        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #333;color:${i===0?'#e2b96f':'white'}">
-          <span>${['🥇','🥈','🥉'][i]||''} ${p.name}</span>
-          <span>${p.score} pts</span>
-        </div>`).join('')}
     </div>`;
+
+  const remContainer = document.getElementById('deck-selector-removable');
+  remContainer.innerHTML = '';
+  const ids = Object.keys(removableDecks);
+  if (!ids.length) {
+    remContainer.innerHTML = '<p style="color:#777;font-size:0.85rem;margin-bottom:10px;">Aucun deck amovible pour le moment.</p>';
+  }
+  ids.forEach(id => {
+    const d = removableDecks[id];
+    if (!removableConfig[id]) removableConfig[id] = { enabled: false, q: 0, a: Math.min(10, d.answers?.length || 0), writingPhase: false };
+    const cfg = removableConfig[id];
+    const div = document.createElement('div');
+    div.className = 'deck-row';
+    div.style.borderColor = d.color || '#a78bfa';
+    div.innerHTML = `
+      <div class="deck-header">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+          <input type="checkbox" class="rem-enable" data-id="${id}" ${cfg.enabled ? 'checked' : ''} style="width:auto;margin:0;">
+          <strong style="color:${d.color || '#a78bfa'}">${d.name}</strong>
+        </label>
+        <span style="font-size:0.75rem;color:#aaa;">${(d.questions||[]).length} Q · ${(d.answers||[]).length} R</span>
+      </div>
+      <div style="font-size:0.8rem;color:#aaa;">${d.description || ''}</div>
+      <div class="deck-grid">
+        <div><label>Questions à piocher</label><input type="number" class="rem-q" data-id="${id}" min="0" value="${cfg.q}"></div>
+        <div><label>Réponses à piocher</label><input type="number" class="rem-a" data-id="${id}" min="0" value="${cfg.a}"></div>
+      </div>
+      <div class="toggle-row" style="margin-top:10px;margin-bottom:0;padding:8px 10px;">
+        <span style="font-size:0.84rem;">Phase d'écriture pour ce deck</span>
+        <label class="toggle"><input type="checkbox" class="rem-write" data-id="${id}" ${cfg.writingPhase ? 'checked' : ''}><span class="slider"></span></label>
+      </div>`;
+    remContainer.appendChild(div);
+  });
+
+  remContainer.querySelectorAll('input').forEach(inp => inp.addEventListener('input', syncStep2FromDom));
+  document.getElementById('base-q').addEventListener('input', syncStep2FromDom);
+  document.getElementById('base-a').addEventListener('input', syncStep2FromDom);
+  syncStep2FromDom();
 }
 
-// ═══ FLOTTANTS + OVERLAY ═════════════════════════
-function renderFloatingBtns(){
-  const active=['playing','revealing','ranking','round_result','writing'];
-  const container=document.getElementById('floating-btns');
-  container.innerHTML='';
-  if(!active.includes(gameState?.status))return;
-  (activeDynamicDeckIds||[]).forEach(did=>{
-    const d=dynamicDecks[did];if(!d)return;
-    const btn=document.createElement('button');
-    btn.className='float-btn';
-    btn.style.background=d.color||'#a78bfa';
-    btn.style.color='#1a1a2e';
-    btn.title=`Ajouter une carte au deck ${d.name}`;
-    btn.textContent='+';
-    btn.onclick=()=>openOverlay(did);
-    container.appendChild(btn);
+function syncStep2FromDom() {
+  baseCounts.q = Math.max(0, parseInt(document.getElementById('base-q')?.value, 10) || 0);
+  baseCounts.a = Math.max(0, parseInt(document.getElementById('base-a')?.value, 10) || 0);
+  document.querySelectorAll('.rem-enable').forEach(cb => {
+    const id = cb.dataset.id;
+    const q = Math.max(0, parseInt(document.querySelector(`.rem-q[data-id="${id}"]`)?.value, 10) || 0);
+    const a = Math.max(0, parseInt(document.querySelector(`.rem-a[data-id="${id}"]`)?.value, 10) || 0);
+    const writingPhase = !!document.querySelector(`.rem-write[data-id="${id}"]`)?.checked;
+    removableConfig[id] = { enabled: cb.checked, q, a, writingPhase };
+  });
+  let totalQ = baseCounts.q, totalA = baseCounts.a;
+  Object.values(removableConfig).forEach(c => { if (c.enabled) { totalQ += c.q; totalA += c.a; } });
+  document.getElementById('deck-summary').textContent = `Total sélectionné : ${totalQ} questions · ${totalA} réponses`;
+}
+
+// Nouveau deck amovible
+document.getElementById('btn-new-deck').addEventListener('click', () => showScreen('screen-new-deck'));
+document.getElementById('back-from-newdeck').addEventListener('click', () => { renderStep2Decks(); showScreen('screen-settings-step2'); });
+document.getElementById('color-preview').style.background = '#a78bfa';
+document.getElementById('input-deck-color').addEventListener('input', e => { document.getElementById('color-preview').style.background = e.target.value; });
+document.getElementById('btn-save-new-deck').addEventListener('click', async () => {
+  const name = document.getElementById('input-deck-name').value.trim();
+  const description = document.getElementById('input-deck-desc').value.trim();
+  const color = document.getElementById('input-deck-color').value.trim() || '#a78bfa';
+  if (!name) return alert("Donne un nom au deck.");
+  const ref = await db.collection('dynamic_decks').add({ name, description, color, questions: [], answers: [], createdAt: new Date() });
+  removableDecks[ref.id] = { id: ref.id, name, description, color, questions: [], answers: [] };
+  removableConfig[ref.id] = { enabled: true, q: 0, a: 0, writingPhase: true };
+  document.getElementById('input-deck-name').value = '';
+  document.getElementById('input-deck-desc').value = '';
+  renderStep2Decks();
+  showScreen('screen-settings-step2');
+});
+
+// Création salle
+document.getElementById('btn-confirm-settings').addEventListener('click', async () => {
+  syncStep2FromDom();
+  const questions = [...shuffle(BASE_CLASSIC_DECK.questions).slice(0, baseCounts.q)];
+  const answers = [...shuffle(BASE_CLASSIC_DECK.answers).slice(0, baseCounts.a)];
+  const writingDeckIds = [];
+  const activeDeckIds = baseCounts.q + baseCounts.a > 0 ? ['classique'] : [];
+
+  for (const [id, cfg] of Object.entries(removableConfig)) {
+    if (!cfg.enabled) continue;
+    const d = removableDecks[id];
+    if (!d) continue;
+    activeDeckIds.push(id);
+    questions.push(...shuffle(d.questions || []).slice(0, cfg.q));
+    answers.push(...shuffle(d.answers || []).slice(0, cfg.a));
+    if (cfg.writingPhase) writingDeckIds.push(id);
+  }
+
+  const finalQ = shuffle(questions);
+  const finalA = shuffle(answers);
+  if (finalQ.length < 1 && !writingDeckIds.length) return alert("Ajoute au moins 1 carte question ou active une phase d'écriture.");
+  if (finalA.length < 7 && !writingDeckIds.length) return alert("Il faut au moins 7 cartes réponses pour démarrer.");
+
+  roomId = genCode();
+  myId = genId();
+  const myCards = finalA.splice(0, 7);
+  const hasWriting = writingDeckIds.length > 0;
+
+  await db.collection('rooms').doc(roomId).set({
+    status: hasWriting ? 'writing' : 'lobby',
+    pointsToWin: wizardConfig.rounds,
+    timePerAnswer: wizardConfig.timePerAnswer,
+    liveCards: wizardConfig.liveCards,
+    activeDeckIds,
+    writingDeckIds,
+    players: { [myId]: { name: myName, score: 0, hand: myCards } },
+    host: myId,
+    questionDeck: finalQ,
+    answerDeck: finalA,
+    currentQuestion: null,
+    submissions: {},
+    czar: myId,
+    round: 0,
+    revealIndex: -1,
+    rankingOrder: [],
+    createdAt: new Date()
+  });
+  saveSession();
+  document.getElementById('display-room-code').textContent = roomId;
+  listenRoom();
+});
+
+// Rejoindre
+document.getElementById('btn-join').addEventListener('click', async () => {
+  myName = document.getElementById('input-player-name').value.trim();
+  const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+  if (!myName || !code) return alert("Prénom et code requis.");
+  const doc = await db.collection('rooms').doc(code).get();
+  if (!doc.exists) return alert("Salle introuvable.");
+  const data = doc.data();
+  if (!['lobby', 'writing'].includes(data.status)) return alert("Partie déjà commencée.");
+  roomId = code; myId = genId();
+  const deck = [...(data.answerDeck || [])];
+  const myCards = deck.splice(0, 7);
+  await db.collection('rooms').doc(roomId).update({
+    [`players.${myId}`]: { name: myName, score: 0, hand: myCards },
+    answerDeck: deck
+  });
+  saveSession();
+  document.getElementById('display-room-code').textContent = roomId;
+  listenRoom();
+});
+
+// Listener temps réel
+function listenRoom() {
+  if (unsubscribe) unsubscribe();
+  unsubscribe = db.collection('rooms').doc(roomId).onSnapshot(async doc => {
+    if (!doc.exists) return;
+    gameState = doc.data();
+    myHand = gameState.players?.[myId]?.hand || [];
+    clearInterval(timerInterval);
+
+    const showQuit = ['playing','revealing','ranking','round_result','writing','lobby'].includes(gameState.status);
+    document.getElementById('quit-ingame-btn').classList.toggle('hidden', !showQuit);
+    document.getElementById('writing-fan-bar').classList.toggle('hidden', gameState.status !== 'writing');
+
+    const s = gameState.status;
+    if (s === 'writing') renderWritingPhase(gameState);
+    else if (s === 'lobby') renderLobby(gameState);
+    else if (s === 'playing') renderGame(gameState);
+    else if (s === 'revealing') renderReveal(gameState);
+    else if (s === 'ranking') renderRanking(gameState);
+    else if (s === 'round_result') renderRoundResult(gameState);
+    else if (s === 'ended') renderEnd(gameState);
   });
 }
-function openOverlay(deckId){
-  currentOverlayDeckId=deckId;currentCardType='answer';
-  const d=dynamicDecks[deckId];
-  document.getElementById('overlay-deck-title').textContent=`+ Carte pour : ${d?.name||deckId}`;
-  document.getElementById('overlay-card-text').value='';
-  updateOverlayHint();
-  document.getElementById('overlay-add-card').classList.remove('hidden');
+
+// ═══ PHASE D'ÉCRITURE (TAS + ÉDITION + ÉVENTAIL) ═══
+function renderWritingPhase(state) {
+  showScreen('screen-writing');
+  const deckIds = state.writingDeckIds || [];
+  const sel = document.getElementById('writing-deck-select');
+  sel.innerHTML = deckIds.map(id => `<option value="${id}">${removableDecks[id]?.name || id}</option>`).join('');
+  if (!currentWritingDeckId || !deckIds.includes(currentWritingDeckId)) currentWritingDeckId = deckIds[0];
+  sel.value = currentWritingDeckId;
+  sel.onchange = () => { currentWritingDeckId = sel.value; };
+
+  document.getElementById('btn-end-writing').classList.toggle('hidden', myId !== state.host);
+  document.getElementById('writing-status').textContent =
+    myId === state.host ? 'Clique sur « Fin de la phase d\'écriture » pour publier toutes les mains.' : 'En attente de la fin de la phase d\'écriture...';
+  renderFan();
 }
-window.closeOverlay=()=>{ document.getElementById('overlay-add-card').classList.add('hidden'); };
-window.setCardType=(type)=>{
-  currentCardType=type;updateOverlayHint();
-  document.getElementById('overlay-btn-question').style.background=type==='question'?'#4ecca3':'#333';
-  document.getElementById('overlay-btn-answer').style.background=type==='answer'?'#4ecca3':'#333';
-};
-function updateOverlayHint(){
-  document.getElementById('overlay-hint').textContent=
-    currentCardType==='question'
-      ?'Utilise _ pour chaque trou (ex: "J\'aime _ et _.")'
-      :'Un mot, une expression, une action...';
+
+document.getElementById('pile-answer').onclick = () => openBlankDraft('answer');
+document.getElementById('pile-question').onclick = () => openBlankDraft('question');
+
+function openBlankDraft(type) {
+  activeDraft = {
+    id: genId(),
+    deckId: currentWritingDeckId,
+    type,
+    segments: type === 'question' ? [{ kind: 'text', value: '' }] : [{ kind: 'text', value: '' }]
+  };
+  isEditingActiveDraft = false;
+  renderActiveDraft(false);
 }
-window.submitNewCard=async()=>{
-  const text=document.getElementById('overlay-card-text').value.trim();
-  if(!text)return alert("Écris quelque chose !");
-  const normalized=normalizeMarker(text);
-  if(currentCardType==='question'&&!normalized.includes('___'))
-    return alert("La question doit contenir au moins un _ pour le trou !");
-  const field=currentCardType==='question'?'questions':'answers';
-  const ref=db.collection('dynamic_decks').doc(currentOverlayDeckId);
-  const doc=await ref.get();
-  const current=doc.data()?.[field]||[];
-  const cardText=currentCardType==='question'?normalized:text;
-  await ref.update({[field]:[...current,cardText]});
-  if(dynamicDecks[currentOverlayDeckId])dynamicDecks[currentOverlayDeckId][field]=[...current,cardText];
-  closeOverlay();
+
+function draftToText(draft) {
+  if (draft.type === 'answer') return draft.segments[0]?.value || '';
+  return draft.segments.map(s => s.kind === 'hole' ? '___' : s.value).join('');
+}
+
+function renderActiveDraft(editing) {
+  isEditingActiveDraft = editing;
+  const box = document.getElementById('writing-active-card');
+  if (!activeDraft) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+
+  const isQ = activeDraft.type === 'question';
+  const lastSeg = activeDraft.segments[activeDraft.segments.length - 1];
+  const canAddText = isQ && lastSeg?.kind === 'hole';
+  const canAddHole = isQ && lastSeg?.kind === 'text';
+
+  let bodyHtml = '';
+  if (!editing) {
+    const preview = isQ ? qHtml(draftToText(activeDraft)) : (draftToText(activeDraft) || '<span style="opacity:0.45;">Carte vierge</span>');
+    bodyHtml = `<div style="font-size:1.15rem;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;">${preview}</div>`;
+  } else {
+    if (isQ) {
+      const segsHtml = activeDraft.segments.map((seg, idx) =>
+        seg.kind === 'hole'
+          ? `<span class="seg-hole">___ trou</span>`
+          : `<input class="seg-text-input" data-idx="${idx}" value="${(seg.value || '').replace(/"/g, '&quot;')}" placeholder="texte...">`
+      ).join('');
+      bodyHtml = `
+        <div class="q-builder-extra">
+          <button type="button" class="btn-grey" onclick="addQuestionText()" ${canAddText ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"'}>+ Ajouter texte</button>
+          <button type="button" class="btn-purple" onclick="addQuestionHole()" ${canAddHole ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"'}>+ Ajouter trou</button>
+        </div>
+        <div class="segment-box">${segsHtml}</div>`;
+    } else {
+      bodyHtml = `<textarea id="draft-answer-input" rows="3" placeholder="Écris ta réponse...">${activeDraft.segments[0]?.value || ''}</textarea>`;
+    }
+  }
+
+  box.innerHTML = `
+    <div class="draft-card type-${activeDraft.type}">
+      <div style="font-size:0.75rem;opacity:0.7;margin-bottom:8px;">${removableDecks[activeDraft.deckId]?.name || ''} · ${isQ ? 'Question' : 'Réponse'}</div>
+      ${bodyHtml}
+      <div class="draft-actions">
+        <button type="button" class="btn-grey" onclick="toggleEditDraft()">✏️ ${editing ? 'Aperçu' : 'Éditer'}</button>
+        <button type="button" class="btn-red" onclick="discardDraft()">🗑️ Poubelle</button>
+        <button type="button" class="btn-green" onclick="validateDraft()">✓ Valider</button>
+      </div>
+    </div>`;
+
+  if (editing && isQ) {
+    box.querySelectorAll('.seg-text-input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        activeDraft.segments[parseInt(e.target.dataset.idx, 10)].value = e.target.value;
+      });
+    });
+  }
+}
+
+window.toggleEditDraft = () => {
+  if (isEditingActiveDraft && activeDraft.type === 'answer') {
+    const val = document.getElementById('draft-answer-input')?.value ?? '';
+    activeDraft.segments = [{ kind: 'text', value: val }];
+  }
+  renderActiveDraft(!isEditingActiveDraft);
 };
 
-// ═══ DÉMARRAGE ═══════════════════════════════════
-init();
-</script>
-</body>
-</html>
+window.addQuestionText = () => {
+  const last = activeDraft.segments[activeDraft.segments.length - 1];
+  if (last?.kind !== 'hole') return; // ne fait rien si déjà texte
+  activeDraft.segments.push({ kind: 'text', value: '' });
+  renderActiveDraft(true);
+};
+
+window.addQuestionHole = () => {
+  const last = activeDraft.segments[activeDraft.segments.length - 1];
+  if (last?.kind !== 'text') return; // ne fait rien si déjà trou
+  activeDraft.segments.push({ kind: 'hole' });
+  renderActiveDraft(true);
+};
+
+window.discardDraft = () => {
+  if

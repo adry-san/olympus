@@ -3,129 +3,158 @@
 <head>
   <link rel="icon" type="image/png" href="flavicon.png">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Blanc Manger Coco - Online</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: sans-serif; background: #1a1a2e; color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 30px 20px 80px; }
-    h1 { font-size: 1.4rem; color: #e2b96f; margin-bottom: 6px; text-align: center; }
-    .back { color: #aaa; font-size: 0.85rem; margin-bottom: 24px; cursor: pointer; text-decoration: none; display: inline-block; }
-    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #333; font-size: 1rem; margin-bottom: 10px; background: #16213e; color: white; }
-    button { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 1rem; cursor: pointer; margin-bottom: 10px; font-weight: bold; transition: 0.2s; }
-    .btn-primary { background: #e2b96f; color: #1a1a2e; }
-    .btn-green { background: #4ecca3; color: #1a1a2e; }
-    .btn-red { background: #e94560; color: white; }
-    .btn-grey { background: #333; color: white; }
-    .btn-small { padding: 8px 14px; font-size: 0.85rem; width: auto; margin: 0; }
-    .section { width: 100%; max-width: 440px; }
-    .hidden { display: none !important; }
-    .card-question { background: #0f3460; border: 2px solid #4ecca3; border-radius: 14px; padding: 24px; text-align: center; font-size: 1.2rem; line-height: 1.8; margin-bottom: 20px; }
-    .hand { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-    .card-answer { background: #16213e; border: 1px solid #444; border-radius: 10px; padding: 14px; cursor: pointer; transition: 0.2s; font-size: 0.95rem; user-select: none; position: relative; }
-    .card-answer:hover { border-color: #e2b96f; }
-    .card-answer.selected { border-color: #4ecca3; background: #0f3460; }
-    .card-answer.selected-2 { border-color: #a78bfa; background: #1a0f3460; }
-    .card-order-badge { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
-    .badge-1 { background: #4ecca3; color: #1a1a2e; }
-    .badge-2 { background: #a78bfa; color: white; }
-    .status-msg { text-align: center; color: #aaa; font-size: 0.95rem; margin-bottom: 16px; min-height: 24px; }
-    .room-code { background: #16213e; border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 16px; }
-    .room-code span { font-size: 2rem; font-weight: bold; color: #e2b96f; letter-spacing: 6px; }
-    .player-item { background: #16213e; border-radius: 8px; padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: bold; }
-    .badge-gold { background: #e2b96f; color: #1a1a2e; }
-    .badge-grey { background: #333; color: #aaa; }
-    .deck-row { background: #16213e; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-    .deck-row .deck-title { font-weight: bold; margin-bottom: 4px; font-size: 0.95rem; }
-    .deck-row .deck-desc { font-size: 0.8rem; color: #aaa; margin-bottom: 10px; }
-    .counter { display: flex; align-items: center; gap: 12px; }
-    .counter button { width: 36px; height: 36px; border-radius: 8px; font-size: 1.2rem; padding: 0; margin: 0; background: #0f3460; color: white; border: 1px solid #444; cursor: pointer; }
-    .counter span { font-size: 1.2rem; font-weight: bold; min-width: 24px; text-align: center; color: #4ecca3; }
-    .deck-info { font-size: 0.75rem; color: #666; margin-top: 6px; }
-    .section-label { font-size: 0.85rem; color: #aaa; margin-bottom: 8px; margin-top: 12px; display: block; }
-    .toggle-row { display: flex; justify-content: space-between; align-items: center; background: #16213e; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-    .toggle-row span { font-size: 0.9rem; }
-    .toggle { position: relative; width: 44px; height: 24px; }
-    .toggle input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #333; border-radius: 24px; transition: .3s; }
-    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .3s; }
-    input:checked + .slider { background: #4ecca3; }
-    input:checked + .slider:before { transform: translateX(20px); }
-    .waiting-players { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; justify-content: center; }
-    .waiting-chip { padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; background: #16213e; border: 1px solid #444; color: #aaa; }
-    .waiting-chip.done { border-color: #4ecca3; color: #4ecca3; }
-    .big-card { background: #16213e; border: 2px solid #e2b96f; border-radius: 16px; padding: 30px 20px; font-size: 1.3rem; margin: 0 auto 20px; max-width: 340px; min-height: 120px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; text-align: center; }
-    .big-card:hover { transform: scale(1.02); }
-    .card-counter { color: #aaa; font-size: 0.85rem; margin-bottom: 12px; text-align: center; }
-    .ranking-area { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; min-height: 80px; padding: 10px; border: 1px dashed #333; border-radius: 12px; }
-    .rank-card { background: #16213e; border: 2px solid #444; border-radius: 10px; padding: 12px; width: 140px; cursor: grab; font-size: 0.9rem; text-align: center; transition: border-color 0.2s; position: relative; }
-    .rank-card.liked { border-color: #e2b96f; background: #1a1a0e; }
-    .rank-card .author { font-size: 0.7rem; color: #4ecca3; margin-top: 6px; }
-    .rank-card:active { cursor: grabbing; }
-    .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10,10,30,0.85); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .overlay-box { background: #16213e; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; border: 1px solid #333; }
-    .overlay-box h2 { color: #e2b96f; margin-bottom: 16px; font-size: 1.1rem; }
-    .floating-btns { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
-    .float-btn { width: 44px; height: 44px; border-radius: 50%; border: none; font-size: 1.3rem; cursor: pointer; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; }
-    .quit-btn { position: fixed; top: 16px; right: 16px; background: rgba(233,69,96,0.15); border: 1px solid #e94560; color: #e94560; border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; z-index: 60; width: auto; margin: 0; font-weight: bold; }
-    .quit-btn:hover { background: rgba(233,69,96,0.3); }
-    .tippex { background: white; color: #1a1a2e; font-weight: bold; border-radius: 4px; padding: 1px 7px; font-size: 0.95em; box-shadow: 0 1px 4px rgba(0,0,0,0.3); display: inline-block; margin: 0 2px; white-space: nowrap; }
-    .blank-slot { display: inline-block; border-bottom: 3px solid #4ecca3; min-width: 70px; margin: 0 4px; vertical-align: bottom; }
-    .blank-slot-numbered { display: inline-block; border-bottom: 3px solid #a78bfa; min-width: 50px; margin: 0 3px; vertical-align: bottom; font-size: 0.7em; color: #a78bfa; padding: 0 4px; }
-      a.link { cursor: pointer; }
-    textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #333; font-size: 1rem; margin-bottom: 10px; background: #16213e; color: white; font-family: inherit; resize: vertical; }
-    .muted { color: #aaa; font-size: 0.85rem; text-align: center; margin-bottom: 14px; }
-    .num-row { display: flex; gap: 10px; }
-    .num-row label { flex: 1; font-size: 0.75rem; color: #aaa; }
-    .num-row input { margin: 4px 0 0; }
-    .check { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-top: 10px; cursor: pointer; }
-    .check input { width: 18px; height: 18px; margin: 0; flex: none; }
-    .deck-head { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: bold; }
-    .deck-head input { width: 20px; height: 20px; margin: 0; flex: none; }
-    .deck-body { margin-top: 10px; }
-    .timer { text-align: center; font-size: 1.6rem; font-weight: bold; color: #4ecca3; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
-    .timer.urgent { color: #e94560; }
-    /* Phase d'écriture */
-    #screen-writing { padding-bottom: 190px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
-    .tabs button { width: auto; margin: 0; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; background: #16213e; color: white; border: 2px solid #444; }
-    .piles { display: flex; gap: 34px; justify-content: center; margin: 10px 0 30px; }
-    .pile { width: 120px; height: 170px; border-radius: 12px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0; padding: 8px; }
-    .pile.white { background: #fff; color: #111; border: 1px solid #bbb; box-shadow: 4px 4px 0 #ccc, 8px 8px 0 #999; }
-    .pile.black { background: #0b0b0b; color: #fff; border: 1px solid #555; box-shadow: 4px 4px 0 #222, 8px 8px 0 #000, 9px 9px 0 #555; }
-    .fan { position: fixed; left: 0; right: 0; bottom: 0; height: 160px; overflow-x: auto; overflow-y: hidden; z-index: 40; display: flex; padding: 24px 40px 0; }
-    .fan-inner { display: flex; margin: 0 auto; }
-    .fan-card { flex: none; width: 92px; height: 130px; margin-left: -34px; border-radius: 10px; padding: 8px; font-size: 0.72rem; line-height: 1.3; overflow: hidden; cursor: pointer; transform-origin: 50% 160%; box-shadow: -2px 2px 8px rgba(0,0,0,0.5); border: 1px solid #888; border-top-width: 5px; word-break: break-word; transition: translate 0.15s; }
-    .fan-card:first-child { margin-left: 0; }
-    .fan-card:hover { translate: 0 -10px; }
-    .fan-card.answer { background: white; color: #111; }
-    .fan-card.question { background: #0b0b0b; color: white; }
-    /* Grande carte d'édition */
-    #overlay-card { z-index: 110; }
-    .edit-card { width: 100%; max-width: 320px; height: min(460px, 85vh); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-    .edit-card.answer { background: white; color: #111; }
-    .edit-card.question { background: #0b0b0b; color: white; border: 1px solid #555; }
-    .edit-label { font-size: 0.75rem; opacity: 0.6; margin-bottom: 10px; }
-    .edit-content { flex: 1; overflow-y: auto; font-size: 1.35rem; font-weight: bold; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
-    .edit-content [contenteditable="true"] { outline: 2px dashed #4ecca3; border-radius: 4px; padding: 0 4px; display: inline-block; min-width: 50px; }
-    .hole { display: inline-block; width: 80px; border-bottom: 3px solid #4ecca3; margin: 0 4px; vertical-align: baseline; height: 1em; position: relative; }
-    .hole button { position: absolute; top: -12px; right: -6px; width: 20px; height: 20px; padding: 0; margin: 0; border-radius: 50%; font-size: 0.7rem; background: #e94560; color: white; }
-    .edit-row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
-    .edit-row button { margin: 0; }
-    .icon-btn { width: 58px; height: 52px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: #333; color: white; }
-    .icon-btn.ok { background: #4ecca3; color: #111; }
-    .icon-btn.del { background: #e94560; }
-    .icon-btn.active { outline: 3px solid #e2b96f; }
-    .card-line { border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 0.9rem; cursor: pointer; word-break: break-word; }
-    .card-line.answer { background: white; color: #111; }
-    .card-line.question { background: #0b0b0b; border: 1px solid #444; }
-    .card-line.readonly { cursor: default; }
-    .edit-content { padding-top: 14px; line-height: 2.4; }
-    .tippex { white-space: normal; }
-    #screen-game, #screen-writing { padding-top: 22px; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { background: #0e3b2c; }
+body { font-family: system-ui, -apple-system, sans-serif; color: white; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 26px 18px 60px;
+  background: radial-gradient(ellipse at 50% 38%, #21785a 0%, #155640 45%, #0b2f23 100%) fixed; }
+h1 { font-size: 1.4rem; color: #f3d28f; margin-bottom: 8px; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.hidden { display: none !important; }
+.section { width: 100%; max-width: 440px; }
+.back { color: #cfe3da; font-size: .9rem; margin-bottom: 20px; cursor: pointer; text-decoration: none; display: inline-block; }
+input, select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); font-size: 1rem; margin-bottom: 10px; background: rgba(0,0,0,.35); color: white; font-family: inherit; }
+select option { background: #14382b; }
+textarea { resize: vertical; }
+button { width: 100%; padding: 14px; border-radius: 999px; border: none; font-size: 1rem; cursor: pointer; margin-bottom: 10px; font-weight: bold; font-family: inherit; box-shadow: 0 3px 0 rgba(0,0,0,.35); touch-action: manipulation; }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+button:disabled { opacity: .5; }
+.btn-primary { background: #f3d28f; color: #1c1c1c; }
+.btn-green { background: #6fe0b7; color: #10261e; }
+.btn-red { background: #d9485f; color: white; }
+.btn-grey { background: #2b2f2e; color: white; }
+.btn-small { padding: 9px 16px; font-size: .85rem; width: auto; margin: 0; }
+.muted { color: #cfe3da; font-size: .85rem; text-align: center; margin-bottom: 14px; }
+.status-msg { text-align: center; color: #cfe3da; font-size: .95rem; margin-bottom: 14px; }
+.room-code, .player-item, .deck-row, .toggle-row { background: rgba(0,0,0,.3); border-radius: 12px; }
+.room-code { padding: 16px; text-align: center; margin-bottom: 16px; }
+.room-code span { font-size: 2.2rem; font-weight: bold; color: #f3d28f; letter-spacing: 6px; }
+.player-item { padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.badge { font-size: .75rem; padding: 3px 10px; border-radius: 20px; font-weight: bold; }
+.badge-gold { background: #f3d28f; color: #1c1c1c; }
+.badge-grey { background: #2b2f2e; color: #bbb; }
+.deck-row { border: 1px solid #333; padding: 12px 14px; margin-bottom: 10px; }
+.deck-title { font-weight: bold; margin-bottom: 4px; }
+.deck-desc { font-size: .8rem; color: #cfe3da; margin-bottom: 10px; }
+.deck-info { font-size: .75rem; color: #9db8ad; margin-top: 6px; }
+.section-label { font-size: .85rem; color: #cfe3da; margin: 12px 0 8px; display: block; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: .9rem; }
+.toggle { position: relative; width: 44px; height: 24px; flex: none; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; cursor: pointer; background: #444; border-radius: 24px; transition: .3s; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .3s; }
+input:checked + .slider { background: #6fe0b7; }
+input:checked + .slider:before { transform: translateX(20px); }
+.num-row { display: flex; gap: 10px; }
+.num-row label { flex: 1; font-size: .75rem; color: #cfe3da; }
+.num-row input { margin: 4px 0 0; }
+.check { display: flex; align-items: center; gap: 8px; font-size: .85rem; margin-top: 10px; }
+.check input, .deck-head input { width: 20px; height: 20px; margin: 0; flex: none; }
+.deck-head { display: flex; align-items: center; gap: 10px; font-weight: bold; }
+.deck-body { margin-top: 10px; }
+.card-line { border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; font-size: .9rem; cursor: pointer; word-break: break-word; }
+.card-line.answer { background: white; color: #111; }
+.card-line.question { background: #0b0b0b; }
+.card-line.readonly { cursor: default; }
+.tippex { background: white; color: #111; border-radius: 3px; padding: 0 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.blank-slot, .blank-slot-numbered { display: inline-block; border-bottom: 3px solid currentColor; min-width: 60px; margin: 0 3px; }
+.blank-slot-numbered { min-width: 40px; font-size: .7em; text-align: center; }
+
+/* ── Table de jeu ── */
+body.table-mode { padding: 0; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+.table-screen { height: 100dvh; max-width: 520px; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.hud { display: grid; grid-template-columns: 86px 1fr 86px; align-items: start; gap: 4px; padding: 10px 8px 0; }
+.timer { justify-self: start; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-weight: bold; font-size: 1.05rem; color: #6fe0b7; font-variant-numeric: tabular-nums; }
+.timer.urgent { color: #fff; background: #d9485f; }
+.hud-mid { grid-column: 2; text-align: center; min-width: 0; }
+#round-label { font-size: .75rem; color: #cfe3da; margin-bottom: 4px; }
+#score-board { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.chip { background: rgba(0,0,0,.4); border: 1px solid transparent; border-radius: 999px; padding: 2px 8px; font-size: .72rem; white-space: nowrap; }
+.chip b { color: #6fe0b7; margin-left: 4px; }
+.chip.czar { border-color: #f3d28f; }
+.table { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 4px 10px; }
+#status { text-align: center; font-size: .9rem; color: #e8f3ee; text-shadow: 0 1px 3px #000; min-height: 1.2em; }
+#actions { display: flex; gap: 10px; }
+#actions button { width: auto; margin: 0; padding: 12px 22px; }
+
+.pcard { border-radius: 14px; box-shadow: 0 8px 18px rgba(0,0,0,.45); padding: 14px; font-weight: bold; line-height: 1.45; overflow: hidden; word-break: break-word; display: flex; flex-direction: column; }
+.pcard .txt { flex: 1; min-height: 0; overflow: hidden; }
+.pcard .foot { font-size: .7rem; opacity: .7; margin-top: 6px; }
+.pcard.black { background: #0d0d0d; color: white; border: 1px solid #4a4a4a; }
+.pcard.white { background: #fdfcf8; color: #141414; border: 1px solid #c9c6ba; }
+.pcard.back-white { background: repeating-linear-gradient(45deg, #fdfcf8 0 8px, #e6e3d8 8px 16px); border: 3px solid white; }
+
+.qwrap { position: relative; width: min(64vw, 250px); height: min(34dvh, 320px); }
+.qwrap .pcard.main { position: relative; z-index: 2; width: 100%; height: 100%; font-size: 1.3rem; }
+.qwrap.big { width: min(78vw, 300px); height: min(42dvh, 390px); animation: deal .35s ease-out; }
+.qwrap.big .pcard.main { font-size: 1.55rem; }
+.qwrap.over .pcard.main { outline: 4px solid #6fe0b7; outline-offset: 3px; }
+.under { position: absolute; z-index: 1; inset: 0; border-radius: 14px; background: #fdfcf8; border: 1px solid #aaa; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+@keyframes deal { from { transform: translateY(-60px) scale(.7) rotate(-8deg); opacity: 0; } }
+
+.stack { position: relative; width: min(70vw, 260px); height: min(36dvh, 330px); }
+.stack > * { position: absolute; inset: 0; font-size: 1.3rem; }
+.stack .top { touch-action: none; cursor: grab; }
+.facedown { display: flex; gap: 0; justify-content: center; min-height: 74px; }
+.facedown .pcard { width: 52px; height: 74px; margin-left: -20px; padding: 0; animation: deal .3s ease-out; }
+.facedown .pcard:first-child { margin-left: 0; }
+.slot { width: min(52vw, 200px); height: min(22dvh, 190px); border: 3px dashed #f3d28f; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; color: #f3d28f; font-weight: bold; background: rgba(0,0,0,.18); }
+.slot.over { background: rgba(243,210,143,.3); transform: scale(1.05); }
+.banner { font-size: 1.3rem; font-weight: bold; color: #f3d28f; text-align: center; text-shadow: 0 2px 6px #000; }
+
+.trash { position: absolute; right: 12px; bottom: 6px; width: 60px; height: 60px; border-radius: 50%; background: rgba(0,0,0,.4); border: 2px dashed #e7a0ab; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; z-index: 5; }
+.trash.over { background: #d9485f; transform: scale(1.25); }
+.trash.used { opacity: .3; border-style: solid; }
+.floating-btns { position: absolute; left: 12px; bottom: 6px; display: flex; gap: 6px; z-index: 5; }
+.float-btn { width: 44px; height: 44px; padding: 0; margin: 0; border-radius: 50%; font-size: 1.4rem; }
+
+/* ── Roulette ── */
+.wheel { position: relative; flex: none; width: 100%; height: calc(var(--ch) + 46px); overflow: hidden; touch-action: none; --cw: min(34vw, 140px, 17dvh); --ch: calc(var(--cw) * 1.45); }
+.wheel.large { --cw: min(56vw, 215px, 27dvh); --ch: calc(var(--cw) * 1.35); }
+.wheel > .pcard { position: absolute; left: calc(50% - var(--cw) / 2); top: 18px; width: var(--cw); height: var(--ch); font-size: .92rem; padding: 10px; border-top-width: 5px; cursor: grab; transform-origin: 50% 150%; transition: transform .25s ease-out, opacity .25s; }
+.wheel.large > .pcard { font-size: 1.05rem; }
+.wheel.moving > .pcard { transition: none; }
+.wheel.locked > .pcard { filter: brightness(.75); }
+.ghost { position: fixed !important; z-index: 80; margin: 0; pointer-events: none; opacity: 1 !important; transform: rotate(-4deg) scale(1.04); box-shadow: 0 18px 30px rgba(0,0,0,.55); }
+
+#screen-writing > h1 { padding-top: 14px; }
+#screen-writing .muted { padding: 0 24px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.tabs button { width: auto; margin: 0; padding: 7px 14px; font-size: .8rem; background: rgba(0,0,0,.35); color: white; border: 2px solid #444; }
+.piles { display: flex; gap: 34px; justify-content: center; }
+.pile { width: min(28vw, 116px); height: min(20dvh, 164px); border-radius: 12px; margin: 0; padding: 8px; }
+.pile.white { background: #fdfcf8; color: #111; box-shadow: 4px 4px 0 #ccc, 8px 8px 0 #999; }
+.pile.black { background: #0d0d0d; color: #fff; box-shadow: 4px 4px 0 #2a2a2a, 8px 8px 0 #000; }
+
+/* ── Fenêtres ── */
+.overlay { position: fixed; inset: 0; background: rgba(5,20,15,.82); backdrop-filter: blur(4px); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; }
+.overlay-box { background: #14382b; border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; border: 1px solid #2e6b53; }
+.overlay-box h2 { color: #f3d28f; margin-bottom: 16px; font-size: 1.1rem; }
+#overlay-draw { z-index: 90; touch-action: none; }
+#draw-card { width: min(72vw, 280px); height: min(52dvh, 390px); font-size: 1.6rem; animation: deal .35s ease-out; }
+.quit-btn { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 8px; background: rgba(0,0,0,.45); color: #ffb3bf; padding: 7px 11px; font-size: .78rem; z-index: 60; width: auto; margin: 0; }
+#overlay-card { z-index: 110; }
+.edit-card { width: 100%; max-width: 320px; height: min(460px, 85dvh); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.edit-card.answer { background: #fdfcf8; color: #111; }
+.edit-card.question { background: #0d0d0d; color: white; border: 1px solid #555; }
+.edit-label { font-size: .75rem; opacity: .6; margin-bottom: 10px; }
+.edit-content { flex: 1; overflow-y: auto; font-size: 1.35rem; font-weight: bold; line-height: 2.4; padding-top: 14px; white-space: pre-wrap; word-break: break-word; }
+.edit-content [contenteditable="true"] { outline: 2px dashed #4ecca3; border-radius: 4px; padding: 0 4px; display: inline-block; min-width: 50px; user-select: text; -webkit-user-select: text; }
+.hole { display: inline-block; width: 80px; border-bottom: 3px solid #4ecca3; margin: 0 4px; height: 1em; position: relative; }
+.hole button { position: absolute; top: -12px; right: -6px; width: 22px; height: 22px; padding: 0; margin: 0; border-radius: 50%; font-size: .7rem; background: #d9485f; color: white; }
+.edit-row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.edit-row button { margin: 0; }
+.icon-btn { width: 58px; height: 52px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: #333; color: white; border-radius: 12px; }
+.icon-btn.ok { background: #6fe0b7; color: #111; }
+.icon-btn.del { background: #d9485f; }
+.icon-btn.active { outline: 3px solid #f3d28f; }
+.wheel { isolation: isolate; z-index: 1; }
+#screen-writing > h1 { padding-top: 48px; }
   </style>
 </head>
 <body>
@@ -133,7 +162,7 @@
 <!-- ÉCRAN JOIN -->
 <div class="section" id="screen-join">
   <a href="index.html" class="back">← Accueil</a>
-  <h1>Blanc Manger Coco - Onlin</h1>
+  <h1>Blanc Manger Coco - Online</h1>
   <p class="muted">Jeu de cartes multijoueur</p>
   <input type="text" id="input-player-name" placeholder="Ton prénom..." maxlength="20"/>
   <button class="btn-primary" id="btn-create">Créer une partie</button>
@@ -213,27 +242,37 @@
   <button class="btn-red" id="btn-quit-lobby">Quitter la salle</button>
 </div>
 
-<!-- ÉCRAN PHASE ÉCRITURE -->
-<div class="section hidden" id="screen-writing">
+<!-- PHASE ÉCRITURE -->
+<div class="section table-screen hidden" id="screen-writing">
   <h1>✍️ Phase d'écriture</h1>
-  <p class="muted">Touche un tas pour écrire une carte, puis valide-la pour la mettre dans ta main.</p>
-  <div class="tabs" id="writing-tabs"></div>
-  <div class="piles">
-    <button class="pile white" id="pile-answer">Réponse</button>
-    <button class="pile black" id="pile-question">Question</button>
+  <p class="muted">Touche un tas pour écrire une carte. Touche une carte de ta main pour la modifier.</p>
+  <div class="table">
+    <div class="tabs" id="writing-tabs"></div>
+    <div class="piles">
+      <button class="pile white" id="pile-answer">Réponse</button>
+      <button class="pile black" id="pile-question">Question</button>
+    </div>
+    <div id="writing-status" class="muted"></div>
+    <button class="btn-green btn-small hidden" id="btn-end-writing">Fin de la phase d'écriture ▶</button>
   </div>
-  <div class="status-msg" id="writing-status"></div>
-  <button class="btn-green hidden" id="btn-end-writing">Fin de la phase d'écriture ▶</button>
-  <button class="btn-red" id="btn-quit-writing">Quitter</button>
-  <div class="fan"><div class="fan-inner" id="fan"></div></div>
+  <div class="wheel" id="writing-wheel"></div>
+  <button class="quit-btn" id="btn-quit-writing">✕ Quitter</button>
 </div>
 
-<!-- ÉCRAN JEU -->
-<div class="section hidden" id="screen-game">
-  <h1>🃏 Bonjour Manger Coco</h1>
-  <div id="score-board"></div>
-  <div class="timer hidden" id="timer"></div>
-  <div id="game-content"></div>
+<!-- TABLE DE JEU -->
+<div class="section table-screen hidden" id="screen-game">
+  <header class="hud">
+    <div><div class="timer hidden" id="timer"></div></div>
+    <div class="hud-mid"><div id="round-label"></div><div id="score-board"></div></div>
+  </header>
+  <div class="table">
+    <div id="status"></div>
+    <div id="center" style="display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
+    <div id="actions"></div>
+    <div class="floating-btns" id="floating-btns"></div>
+    <div class="trash hidden" id="trash" aria-label="Poubelle">🗑️</div>
+  </div>
+  <div class="wheel" id="wheel"></div>
 </div>
 
 <!-- ÉCRAN FIN -->
@@ -285,7 +324,13 @@
 </div>
 
 <button class="quit-btn hidden" id="quit-ingame-btn">✕ Quitter</button>
-<div class="floating-btns" id="floating-btns"></div>
+
+<!-- CARTE PIOCHÉE -->
+<div class="overlay hidden" id="overlay-draw">
+  <div class="banner" id="draw-title"></div>
+  <div class="pcard white" id="draw-card"><div class="txt" id="draw-text"></div></div>
+  <div class="muted">Touche pour la prendre en main</div>
+</div>
 
 <script>
 const firebaseConfig = {
@@ -399,6 +444,132 @@ const STATIC_DECKS = {
   }
 };
 
+// ═══ ROULETTE DE CARTES ═════════════════════════
+// Balayage horizontal : les cartes défilent en boucle.
+// Glissement vers le haut : on sort la carte pour la poser quelque part.
+const mod=(a,n)=>((a%n)+n)%n;
+class Wheel{
+  constructor(el){
+    this.el=el;this.items=[];this.pos=0;this.opts={};this.sig='';this.g=null;this.pending=null;
+    el.addEventListener('pointerdown',e=>this.down(e));
+    window.addEventListener('pointermove',e=>this.move(e));
+    window.addEventListener('pointerup',e=>this.up(e));
+    window.addEventListener('pointercancel',e=>this.up(e,true));
+  }
+  set(items,opts={}){
+    if(this.g){this.pending=[items,opts];return;} // on attend la fin du geste
+    this.opts=opts;
+    this.el.classList.toggle('large',!!opts.large);
+    this.el.classList.toggle('locked',!!opts.locked);
+    const sig=JSON.stringify([!!opts.large,items.map(i=>[i.key,i.cls,i.html])]);
+    this.items=items;
+    if(opts.focus!==undefined)this.pos=opts.focus;
+    if(sig!==this.sig){
+      this.sig=sig;this.el.innerHTML='';
+      items.forEach((it,i)=>{
+        const c=document.createElement('div');
+        c.className=`pcard ${it.cls}`;c.dataset.i=i;c.innerHTML=it.html;
+        if(it.color)c.style.borderTopColor=it.color;
+        this.el.appendChild(c);
+      });
+      this.el.querySelectorAll('.pcard').forEach(fitText);
+    }
+    this.pos=items.length?mod(this.pos,items.length):0;
+    this.layout();
+  }
+  clear(){this.cancel();this.set([]);this.pos=0;}
+  spacing(){return (this.el.firstElementChild?.offsetWidth||120)*0.62;}
+  layout(){
+    const n=this.items.length;
+    [...this.el.children].forEach((c,i)=>{
+      let d=mod(i-this.pos,n);if(d>n/2)d-=n;
+      const a=Math.abs(d);
+      c.style.transform=`translate(${d*this.spacing()}px,${Math.min(a*a*5,60)}px) rotate(${d*7}deg) scale(${1-Math.min(a,3)*0.05})`;
+      c.style.opacity=Math.max(0,Math.min(1,3.3-a));
+      c.style.zIndex=Math.round(100-a*10);
+      c.style.pointerEvents=a>2.8?'none':'';
+    });
+  }
+  down(e){
+    if(this.g||!this.items.length)return;
+    const c=e.target.closest('.pcard');
+    this.g={id:e.pointerId,x:e.clientX,y:e.clientY,pos:this.pos,card:c,mode:null,trail:[[e.clientX,e.timeStamp]]};
+  }
+  move(e){
+    const g=this.g;if(!g||e.pointerId!==g.id)return;
+    const dx=e.clientX-g.x, dy=e.clientY-g.y;
+    if(!g.mode){
+      if(Math.hypot(dx,dy)<9)return;
+      if(g.card&&this.opts.canDrag&&dy<0&&-dy>Math.abs(dx)*0.5)this.startDrag(g);
+      else{g.mode='spin';this.el.classList.add('moving');}
+    }
+    // Parti de côté puis remonté franchement : on sort quand même la carte
+    if(g.mode==='spin'&&g.card&&this.opts.canDrag&&dy<-70){
+      this.el.classList.remove('moving');this.pos=g.pos;this.layout();this.startDrag(g);
+    }
+    if(g.mode==='spin'){
+      this.pos=g.pos-dx/this.spacing();
+      g.trail.push([e.clientX,e.timeStamp]);if(g.trail.length>5)g.trail.shift();
+      this.layout();
+    }else{
+      g.ghost.style.left=`${g.left+dx}px`;g.ghost.style.top=`${g.top+dy}px`;
+      const zone=dropZone(e.clientX,e.clientY);
+      document.querySelectorAll('.over').forEach(z=>z.classList.remove('over'));
+      zone?.classList.add('over');
+    }
+  }
+  startDrag(g){
+    g.mode='drag';
+    const r=g.card.getBoundingClientRect(), w=g.card.offsetWidth, h=g.card.offsetHeight;
+    g.left=r.left+(r.width-w)/2;g.top=r.top+(r.height-h)/2;
+    g.ghost=g.card.cloneNode(true);
+    g.ghost.classList.add('ghost');
+    Object.assign(g.ghost.style,{left:g.left+'px',top:g.top+'px',width:w+'px',height:h+'px',transform:'',transition:'none',fontSize:getComputedStyle(g.card).fontSize});
+    document.body.appendChild(g.ghost);
+    g.card.style.visibility='hidden';
+  }
+  up(e,cancelled){
+    const g=this.g;if(!g||e.pointerId!==g.id)return;
+    this.g=null;this.el.classList.remove('moving');
+    document.querySelectorAll('.over').forEach(z=>z.classList.remove('over'));
+    if(g.mode==='drag'){
+      g.ghost.remove();g.card.style.visibility='';
+      const zone=!cancelled&&dropZone(e.clientX,e.clientY);
+      this.flush();
+      if(zone)this.opts.onDrop?.(this.items[g.card.dataset.i]||null,zone.dataset.drop);
+      return;
+    }
+    if(g.mode==='spin'){
+      const [x0,t0]=g.trail[0], v=(e.clientX-x0)/Math.max(1,e.timeStamp-t0); // élan du doigt
+      this.pos=Math.round(this.pos-Math.max(-3,Math.min(3,v*180/this.spacing())));
+      this.pos=mod(this.pos,this.items.length);this.layout();
+    }else if(g.card&&!cancelled){
+      const i=Number(g.card.dataset.i);
+      if(mod(Math.round(this.pos),this.items.length)===i)this.opts.onTap?.(this.items[i]);
+      else{this.pos=i;this.layout();}
+    }
+    this.flush();
+  }
+  flush(){if(this.pending){const p=this.pending;this.pending=null;this.set(...p);}}
+  cancel(){
+    if(this.g){this.g.ghost?.remove();if(this.g.card)this.g.card.style.visibility='';this.g=null;}
+    this.pending=null;this.el.classList.remove('moving');
+  }
+}
+function dropZone(x,y){
+  return [...document.querySelectorAll('[data-drop]')].find(z=>{
+    const r=z.getBoundingClientRect();
+    return r.width&&x>r.left-18&&x<r.right+18&&y>r.top-18&&y<r.bottom+18;
+  });
+}
+// Réduit la taille du texte jusqu'à ce qu'il tienne sur la carte
+function fitText(card){
+  const t=card.querySelector('.txt');if(!t||!t.clientHeight)return;
+  card.style.fontSize='';
+  let size=parseFloat(getComputedStyle(card).fontSize);
+  while(size>9&&t.scrollHeight>t.clientHeight+1){size-=1;card.style.fontSize=size+'px';}
+}
+
 // ═══ STATE ══════════════════════════════════════
 const HAND_SIZE = 7, MAX_BLANKS = 5, CARD_MAX = 160;
 const CLASSIC_ID = 'classique';
@@ -406,9 +577,9 @@ let myName='', myId='', roomId='';
 let unsubscribe=null, gameState=null;
 let decks={}, isAdmin=false;
 let selection={};           // étape 2 : { deckId: {on, q, a, writing} }
-let selectedCards=[], selectionRound=null;
+let placed=[], placedRound=null;
 let writingDeckId=null, libraryReturn='screen-join', openDeckId=null;
-let dragSrc=null, timerId=null;
+let timerId=null;
 
 const $=id=>document.getElementById(id);
 const roomRef=()=>db.collection('rooms').doc(roomId);
@@ -422,6 +593,7 @@ function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function safeColor(c){return /^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#a78bfa';}
 function showScreen(id){
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('hidden',s.id!==id));
+  document.body.classList.toggle('table-mode',id==='screen-game'||id==='screen-writing');
 }
 function countBlanks(q){return (q.match(/___/g)||[]).length;}
 function fail(e){console.error(e);alert(e?.userMessage||"Erreur : "+(e?.message||e));}
@@ -824,6 +996,8 @@ $('btn-join').onclick=async()=>{
 };
 
 // ═══ LISTENER ════════════════════════════════════
+const IN_GAME=['question','playing','voting','round_result'];
+let lastPhase='';
 function listenRoom(){
   if(unsubscribe)unsubscribe();
   $('display-room-code').textContent=roomId;
@@ -831,20 +1005,19 @@ function listenRoom(){
     if(!doc.exists)return;
     gameState=doc.data();
     const s=gameState.status, ids=Object.keys(gameState.players||{});
-    const inGame=['playing','revealing','ranking','round_result'].includes(s);
+    const inGame=IN_GAME.includes(s);
     if(inGame&&ids.length<=1&&ids[0]===myId){
       roomRef().update({status:'ended',finalWinners:[myId]}).catch(fail);return;
     }
-    $('quit-ingame-btn').classList.toggle('hidden',!(inGame||s==='writing'||s==='lobby'));
+    $('quit-ingame-btn').classList.toggle('hidden',!(inGame||s==='lobby'));
+    const phase=`${s}-${gameState.round}`;
+    if(phase!==lastPhase){handWheel?.cancel();document.querySelectorAll('.ghost').forEach(g=>g.remove());lastPhase=phase;}
     if(s!=='writing'&&writingDeckId){writingDeckId=null;closeCard();}
     if(s!=='playing')stopTimer();
     if(s==='lobby')renderLobby(gameState);
     else if(s==='writing')renderWriting(gameState);
-    else if(s==='playing')renderGame(gameState);
-    else if(s==='revealing')renderReveal(gameState);
-    else if(s==='ranking')renderRanking(gameState);
-    else if(s==='round_result')renderRoundResult(gameState);
-    else if(s==='ended')renderEnd(gameState);
+    else if(inGame)renderTable(gameState);
+    else if(s==='ended'){drawQueue.length=0;showNextDraw();renderEnd(gameState);}
     renderFloatingBtns();
   });
 }
@@ -893,19 +1066,18 @@ async function renderWriting(state){
     $('writing-tabs').appendChild(b);
   });
 
-  const mine=myWritten(), fan=$('fan');fan.innerHTML='';
-  mine.forEach((c,i)=>{
-    const el=document.createElement('div');
-    el.className=`fan-card ${c.type}`;
-    const mid=(mine.length-1)/2, step=Math.min(6,30/Math.max(1,mine.length));
-    el.style.transform=`rotate(${(i-mid)*step}deg)`;
-    el.style.borderTopColor=safeColor(decks[c.deckId]?.color);
-    el.innerHTML=c.type==='question'?qHtml(c.text):esc(c.text);
-    el.onclick=()=>openCard({type:c.type,text:c.text,
+  const mine=myWritten();
+  writingWheel||=new Wheel($('writing-wheel'));
+  const added=mine.length>writingWheel.items.length;
+  writingWheel.set(mine.map(c=>({
+    key:c.id,cls:c.type==='question'?'black':'white',color:safeColor(decks[c.deckId]?.color),
+    html:`<div class="txt">${c.type==='question'?qHtml(c.text):esc(c.text)}</div>`,card:c
+  })),{
+    focus:added?mine.length-1:undefined,
+    onTap:({card:c})=>openCard({type:c.type,text:c.text,
       onSave:v=>saveWritten(myWritten().map(x=>x.id===c.id?{...x,text:v}:x)),
       onTrash:()=>saveWritten(myWritten().filter(x=>x.id!==c.id))
-    });
-    fan.appendChild(el);
+    })
   });
   $('writing-status').textContent=`${mine.length} carte(s) dans ta main · `
     +(myId===state.host?'Termine la phase quand tout le monde est prêt.':'L\'hôte décide de la fin.');
@@ -956,122 +1128,166 @@ async function startGame(){
     ids.forEach(id=>{updates[`players.${id}.hand`]=answers.splice(0,HAND_SIZE);updates[`players.${id}.score`]=0;});
     deckWrites.forEach(([ref,data])=>tx.update(ref,data));
     tx.update(roomRef(),{...updates,
-      status:'playing',currentQuestion:questions.shift(),questionDeck:questions,answerDeck:answers,
+      status:'question',currentQuestion:questions.shift(),questionDeck:questions,answerDeck:answers,
       discardQ:[],discardA:[],seenQ,seenA,written:{},
-      czar:room.host,submissions:{},round:1,revealIndex:-1,rankingOrder:[],likedCard:null
+      czar:room.host,submissions:{},round:1,revealIndex:0,voteOrder:[],drawn:{},trashUsed:{},roundWinner:null
     });
   });
 }
 
-// ═══ SCOREBOARD ══════════════════════════════════
-function renderScoreboard(state){
-  const sorted=Object.entries(state.players).sort((a,b)=>b[1].score-a[1].score);
-  $('score-board').innerHTML=`
-    <div class="muted">Manche ${state.round} / ${state.totalRounds}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;justify-content:center;">
-      ${sorted.map(([id,p])=>`
-        <div style="background:#16213e;border-radius:8px;padding:8px 14px;text-align:center;border:1px solid ${id===state.czar?'#e2b96f':'#333'}">
-          <div style="font-size:0.8rem;color:#aaa;">${esc(p.name)}${id===state.czar?' 👑':''}</div>
-          <div style="font-size:1.2rem;font-weight:bold;color:#4ecca3;">${p.score} pts</div>
-        </div>`).join('')}
-    </div>`;
-}
+// ═══ TABLE DE JEU ════════════════════════════════
+let handWheel=null, writingWheel=null, centerSig='', revealedSeen=0, voteKey='';
 
-// ═══ CHRONO ══════════════════════════════════════
-function stopTimer(){clearInterval(timerId);timerId=null;$('timer').classList.add('hidden');}
-function deadlineFor(state){
-  // Échéance calculée avec l'horloge de l'appareil, conservée si la page est rechargée
-  const key=`coco_deadline_${roomId}_${state.round}`;
-  const duration=state.timePerCard*Math.max(1,countBlanks(state.currentQuestion))*1000;
-  let end=0;
-  try{end=Number(localStorage.getItem(key));}catch{}
-  if(!end){end=deadlines[key]||Date.now()+duration;try{localStorage.setItem(key,end);}catch{}}
-  return deadlines[key]=end;
+function setCenter(html){
+  if(html===centerSig)return false;
+  centerSig=html;$('center').innerHTML=html;
+  $('center').querySelectorAll('.pcard').forEach(fitText);
+  return true;
 }
-const deadlines={};
-function startTimer(state){
-  const end=deadlineFor(state), round=state.round;
-  clearInterval(timerId);
-  let busy=false;
-  const tick=async()=>{
-    const left=end-Date.now(), sec=Math.max(0,Math.ceil(left/1000));
-    const el=$('timer');
-    el.classList.remove('hidden');el.classList.toggle('urgent',sec<=10);
-    el.textContent=`⏱ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-    const s=gameState;
-    if(left>0||busy||s.status!=='playing'||s.round!==round)return;
-    busy=true;
-    try{
-      if(myId!==s.czar&&!s.submissions?.[myId])await autoSubmit(round);
-      // Marge pour les joueurs lents ou déconnectés : le maître du jeu puis l'hôte débloquent
-      else if((myId===s.czar&&left<-4000)||(myId===s.host&&left<-8000))await startReveal(round);
-    }catch(e){console.error(e);}
-    busy=false;
-  };
-  timerId=setInterval(tick,250);tick();
+function setActions(list){
+  const box=$('actions');box.innerHTML='';
+  list.forEach(([label,cls,fn])=>{
+    const b=document.createElement('button');
+    b.className=cls;b.textContent=label;
+    b.onclick=()=>{b.disabled=true;Promise.resolve(fn()).catch(e=>{b.disabled=false;fail(e);});};
+    box.appendChild(b);
+  });
 }
+function setStatus(text){$('status').textContent=text;}
+const blackCard=(q,answers,extra='',cls='')=>
+  `<div class="pcard black ${cls}"><div class="txt">${qHtml(q,answers)}</div>${extra}</div>`;
+// Carte question avec les cartes blanches glissées dessous, un peu décalées
+function questionHtml(q,answers,big){
+  const under=answers.map((_,i)=>
+    `<div class="under" style="transform:translate(${(i+1)*10}px,${(i+1)*13}px) rotate(${(i+1)*3.5}deg)"></div>`).reverse().join('');
+  return `<div class="qwrap ${big?'big':''}">${under}${blackCard(q,answers,'','main')}</div>`;
+}
+function handItems(hand,used){
+  const rest=[...hand];
+  used.forEach(c=>{const i=rest.indexOf(c);if(i>=0)rest.splice(i,1);});
+  return rest.map(c=>({key:c,cls:'white',html:`<div class="txt">${esc(c)}</div>`,text:c}));
+}
+function answerItems(state,pids,withAuthor){
+  return pids.map(pid=>({key:pid,cls:'black',
+    html:`<div class="txt">${qHtml(state.currentQuestion,[].concat(state.submissions[pid]))}</div>`
+      +(withAuthor?`<div class="foot">${pid===state.roundWinner?'🏆 ':''}${esc(state.players[pid]?.name||'?')}</div>`:'')
+  }));
+}
+const voteCards=state=>(state.voteOrder||[]).filter(pid=>state.submissions?.[pid]);
 
-// ═══ JEU — SOUMISSION ════════════════════════════
-function renderGame(state){
+function renderTable(state){
   showScreen('screen-game');
+  handWheel||=new Wheel($('wheel'));
   renderScoreboard(state);
+  if(placedRound!==state.round){placed=[];placedRound=state.round;}
+  $('trash').classList.add('hidden');delete $('trash').dataset.drop;
+  setActions([]);
+  if(state.status!=='playing')$('wheel').classList.remove('hidden');
+  ({question:renderQuestion,playing:renderPlaying,voting:renderVoting,round_result:renderResult})[state.status](state);
+  checkDrawn(state);
+}
+function renderScoreboard(state){
+  $('round-label').textContent=`Manche ${state.round} / ${state.totalRounds}`;
+  $('score-board').innerHTML=Object.entries(state.players).map(([id,p])=>`
+    <span class="chip ${id===state.czar?'czar':''}">${id===state.czar?'👑 ':''}${esc(p.name)}<b>${p.score}</b>${state.status==='playing'&&state.submissions?.[id]?' ✓':''}</span>`).join('');
+}
+// Montre la roulette (ou la cache s'il n'y a rien à montrer)
+function showWheel(items,opts){
+  $('wheel').classList.toggle('hidden',!items.length&&!opts?.keep);
+  handWheel.set(items,opts);
+}
+
+// ── 1. Le meneur découvre la question ──
+function renderQuestion(state){
+  const czar=myId===state.czar;
+  setStatus(czar?'Lis la question à voix haute':`${state.players[state.czar]?.name||'Le meneur'} lit la question…`);
+  setCenter(questionHtml(state.currentQuestion,[],true));
+  showWheel(czar?[]:handItems(state.players[myId]?.hand||[],[]),{locked:true});
+  if(czar)setActions([['↻ Changer','btn-grey',changeQuestion],['✓ Valider','btn-green',validateQuestion]]);
+}
+async function changeQuestion(){
+  await db.runTransaction(async tx=>{
+    const s=(await tx.get(roomRef())).data();
+    if(s.status!=='question')return;
+    let qd=[...s.questionDeck], discardQ=[...(s.discardQ||[]),s.currentQuestion];
+    if(!qd.length){qd=shuffle(discardQ);discardQ=[];}
+    tx.update(roomRef(),{currentQuestion:qd.shift(),questionDeck:qd,discardQ});
+  });
+}
+async function validateQuestion(){
+  await db.runTransaction(async tx=>{
+    const s=(await tx.get(roomRef())).data();
+    if(s.status==='question')tx.update(roomRef(),{status:'playing'});
+  });
+}
+
+// ── 2. Chacun pose ses cartes ──
+function renderPlaying(state){
   startTimer(state);
   const subs=state.submissions||{};
-  const nonCzar=Object.keys(state.players).filter(id=>id!==state.czar);
-  const blanks=countBlanks(state.currentQuestion);
-  const hand=state.players[myId]?.hand||[];
-  if(selectionRound!==state.round){selectedCards=[];selectionRound=state.round;}
-
-  const waiting=`<div class="waiting-players">${nonCzar.map(id=>`
-    <div class="waiting-chip ${subs[id]?'done':''}">${esc(state.players[id].name)} ${subs[id]?'✓':'…'}</div>`).join('')}</div>`;
-  const question=`<div class="card-question">${qHtml(state.currentQuestion)}</div>`;
-  const content=$('game-content');
+  const others=Object.keys(state.players).filter(id=>id!==state.czar);
+  const all=others.every(id=>subs[id]);
+  if(all&&(myId===state.czar||myId===state.host))endPlaying(state.round).catch(fail);
 
   if(myId===state.czar){
-    content.innerHTML=`${question}<div class="status-msg">Tu es le maître du jeu 👑<br>En attente des réponses...</div>${waiting}`;
-    if(nonCzar.every(id=>subs[id]))startReveal(state.round).catch(fail);
-  }else if(subs[myId]){
-    content.innerHTML=`<div class="card-question">${qHtml(state.currentQuestion,[].concat(subs[myId]))}</div>
-      <div class="status-msg">Carte(s) envoyée(s) ✅</div>${waiting}`;
-  }else{
-    content.innerHTML=`${question}
-      <div class="status-msg" id="pick-status"></div>
-      <div class="hand" id="hand-cards">${hand.map((c,i)=>`<div class="card-answer" id="card-${i}">${esc(c)}</div>`).join('')}</div>
-      <button class="btn-green hidden" id="btn-submit">${blanks>1?`Jouer ces ${blanks} cartes ✓`:'Jouer cette carte ✓'}</button>`;
-    hand.forEach((_,i)=>{$(`card-${i}`).onclick=()=>selectCard(i);});
-    $('btn-submit').onclick=()=>{
-      if(selectedCards.length===blanks)submit(state.round,selectedCards.map(i=>hand[i])).catch(fail);
-    };
-    paintSelection();
+    const n=Object.keys(subs).length;
+    setStatus(`Tu es le meneur 👑 · ${n}/${others.length} joueurs ont répondu`);
+    setCenter(questionHtml(state.currentQuestion,[],false)+
+      `<div class="facedown">${'<div class="pcard back-white"></div>'.repeat(n)}</div>`);
+    showWheel([],{});return;
   }
-}
-function selectCard(i){
-  const blanks=countBlanks(gameState.currentQuestion), pos=selectedCards.indexOf(i);
-  if(pos!==-1)selectedCards.splice(pos,1);
-  else if(blanks===1)selectedCards=[i];
-  else if(selectedCards.length<blanks)selectedCards.push(i);
-  paintSelection();
-}
-function paintSelection(){
-  const state=gameState, blanks=countBlanks(state.currentQuestion);
+  const blanks=countBlanks(state.currentQuestion);
   const hand=state.players[myId]?.hand||[];
-  hand.forEach((_,i)=>{
-    const el=$(`card-${i}`);if(!el)return;
-    el.classList.remove('selected','selected-2');
-    el.querySelector('.card-order-badge')?.remove();
-    const order=selectedCards.indexOf(i);
-    if(order<0)return;
-    el.classList.add(order===0?'selected':'selected-2');
-    if(blanks>1){
-      const b=document.createElement('span');
-      b.className=`card-order-badge badge-${order?2:1}`;b.textContent=order+1;el.appendChild(b);
-    }
+  const sent=subs[myId]?[].concat(subs[myId]):null;
+  const answers=sent||placed;
+  const canTake=!sent&&placed.length>0&&placed.length<blanks;
+  setStatus(sent?'Carte envoyée ✓ — on attend les autres'
+    :blanks>1?`Glisse tes cartes sur la question, dans l'ordre (${placed.length}/${blanks})`
+    :'Glisse une carte sur la question');
+  setCenter(questionHtml(state.currentQuestion,answers,false));
+  const wrap=$('center').querySelector('.qwrap');
+  wrap.onclick=null;
+  if(!sent){
+    wrap.dataset.drop='question';
+    // Tant que tous les trous ne sont pas remplis, on peut reprendre la dernière carte
+    if(canTake){wrap.onclick=()=>{placed.pop();renderTable(gameState);};setStatus($('status').textContent+' · touche la question pour reprendre');}
+    const used=state.trashUsed?.[myId]===state.round;
+    $('trash').classList.remove('hidden');$('trash').classList.toggle('used',used);
+    if(!used)$('trash').dataset.drop='trash';
+  }else delete wrap.dataset.drop;
+  showWheel(handItems(hand,answers),{canDrag:!sent,locked:!!sent,onDrop:dropFromHand});
+}
+function dropFromHand(item,zone){
+  const state=gameState;
+  if(!item||state.status!=='playing'||state.submissions?.[myId])return;
+  if(zone==='trash')return trashCard(item.text,state.round).catch(fail);
+  if(zone!=='question')return;
+  const blanks=countBlanks(state.currentQuestion);
+  if(placed.length>=blanks)return;
+  placed.push(item.text);
+  if(placed.length===blanks)submit(state.round,[...placed]).catch(e=>{placed=[];fail(e);renderTable(gameState);});
+  renderTable(gameState);
+}
+// Pioche une carte ; si la pioche est vide, on remélange la défausse
+function drawFrom(piles){
+  if(!piles.deck.length){piles.deck=shuffle(piles.discard);piles.discard=[];}
+  return piles.deck.shift();
+}
+async function trashCard(text,round){
+  let got=null;
+  await db.runTransaction(async tx=>{
+    got=null;
+    const s=(await tx.get(roomRef())).data();
+    if(s.status!=='playing'||s.round!==round||s.submissions?.[myId]||s.trashUsed?.[myId]===round)return;
+    const hand=[...s.players[myId].hand], i=hand.indexOf(text);
+    const piles={deck:[...s.answerDeck],discard:[...(s.discardA||[])]};
+    const card=drawFrom(piles);
+    if(i<0||!card)return;
+    hand[i]=card;got=card;
+    tx.update(roomRef(),{[`players.${myId}.hand`]:hand,[`trashUsed.${myId}`]:round,
+      answerDeck:piles.deck,discardA:[...piles.discard,text]});
   });
-  const q=document.querySelector('#game-content .card-question');
-  if(q)q.innerHTML=qHtml(state.currentQuestion,selectedCards.map(i=>hand[i]));
-  $('btn-submit')?.classList.toggle('hidden',selectedCards.length<blanks);
-  if($('pick-status'))$('pick-status').textContent=blanks>1
-    ?`${selectedCards.length}/${blanks} cartes sélectionnées (dans l'ordre)`:'Choisis une carte à jouer';
+  if(got)showDraw([got]);
 }
 async function submit(round,cards){
   await db.runTransaction(async tx=>{
@@ -1080,106 +1296,123 @@ async function submit(round,cards){
     tx.update(roomRef(),{[`submissions.${myId}`]:cards});
   });
 }
-// Temps écoulé : on garde les cartes déjà choisies et on complète au hasard
+// Temps écoulé : on garde les cartes déjà posées et on complète au hasard
 async function autoSubmit(round){
-  const hand=gameState.players[myId]?.hand||[];
-  const rest=shuffle(hand.map((_,i)=>i).filter(i=>!selectedCards.includes(i)));
-  const picks=[...selectedCards,...rest].slice(0,countBlanks(gameState.currentQuestion));
-  await submit(round,picks.map(i=>hand[i]));
+  const state=gameState;
+  const rest=shuffle(handItems(state.players[myId]?.hand||[],placed).map(i=>i.text));
+  await submit(round,[...placed,...rest].slice(0,countBlanks(state.currentQuestion)));
 }
-async function startReveal(round){
+// Fin des réponses : chacun repioche et la phase de vote commence
+async function endPlaying(round){
   await db.runTransaction(async tx=>{
     const s=(await tx.get(roomRef())).data();
     if(s.status!=='playing'||s.round!==round)return;
-    const order=shuffle(Object.keys(s.submissions||{}));
-    if(order.length)tx.update(roomRef(),{status:'revealing',revealOrder:order,revealIndex:0});
-    else{
-      // Personne n'a joué : on passe à la manche suivante
+    const subs=s.submissions||{}, pids=Object.keys(subs).filter(id=>s.players[id]);
+    if(!pids.length){
       const ids=Object.keys(s.players);
-      tx.update(roomRef(),nextRoundUpdates(s,ids[(ids.indexOf(s.czar)+1)%ids.length]));
+      tx.update(roomRef(),nextRoundUpdates(s,ids[(ids.indexOf(s.czar)+1)%ids.length]));return;
     }
+    const piles={deck:[...s.answerDeck],discard:[...(s.discardA||[])]};
+    const updates={}, drawn={}, played=[];
+    pids.forEach(pid=>{
+      const hand=[...s.players[pid].hand];
+      [].concat(subs[pid]).forEach(c=>{const i=hand.indexOf(c);if(i>=0)hand.splice(i,1);played.push(c);});
+      drawn[pid]=[];
+      while(hand.length<HAND_SIZE){
+        const c=drawFrom(piles);if(!c)break;
+        hand.push(c);drawn[pid].push(c);
+      }
+      updates[`players.${pid}.hand`]=hand;
+    });
+    tx.update(roomRef(),{...updates,drawn,answerDeck:piles.deck,discardA:[...piles.discard,...played],
+      status:'voting',voteOrder:shuffle(pids),revealIndex:0});
   });
 }
 
-// ═══ PHASE REVEAL ════════════════════════════════
-const subText=sub=>esc([].concat(sub).join(' · '));
-function renderReveal(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const isCzar=myId===state.czar;
-  const subs=state.submissions||{};
-  const order=(state.revealOrder||[]).filter(pid=>subs[pid]);
-  const idx=state.revealIndex||0;
-  const revealed=order.slice(0,idx);
-  const revealedHtml=revealed.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;justify-content:center;">
-    ${revealed.map(pid=>`<div style="background:#16213e;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:0.85rem;max-width:180px;text-align:center;">${subText(subs[pid])}</div>`).join('')}</div>`:'';
+// ── 3. Vote ──
+function renderVoting(state){
+  const czar=myId===state.czar;
+  const order=voteCards(state), n=order.length;
+  const idx=Math.min(state.revealIndex||0,n);
+  if(!n){if(czar)skipVote(state.round).catch(fail);return;}
+  const key=`${roomId}-${state.round}`;
+  if(voteKey!==key){voteKey=key;revealedSeen=0;}
+  const name=state.players[state.czar]?.name||'Le meneur';
 
-  if(idx>=order.length){
-    if(isCzar)roomRef().update(order.length?{status:'ranking',rankingOrder:order}:nextRoundUpdates(state,myId)).catch(fail);
-    else $('game-content').innerHTML=`<div class="card-question">${qHtml(state.currentQuestion)}</div>
-      <div class="status-msg">Toutes les cartes ont été révélées !<br>Le maître du jeu classe...</div>${revealedHtml}`;
+  if(czar&&idx<n){
+    setStatus(`${idx+1} / ${n} — lis-la à voix haute, puis balaie-la`);
+    const depth=Math.min(3,n-idx-1);
+    let under='';
+    for(let i=depth;i>0;i--)under+=`<div class="pcard black" style="transform:translate(${i*7}px,${i*8}px) rotate(${i*2}deg)"></div>`;
+    if(setCenter(`<div class="stack" data-n="${idx}">${under}${blackCard(state.currentQuestion,[].concat(state.submissions[order[idx]]),'','top')}</div>`))
+      swipeable($('center').querySelector('.top'),()=>revealNext(state.round,idx));
+    showWheel([],{});return;
+  }
+  if(czar){
+    setStatus('Choisis la meilleure et glisse-la sur la table');
+    setCenter('<div class="slot" data-drop="vote">🏆 Pose ici la meilleure</div>');
+    showWheel(answerItems(state,order),{large:true,canDrag:true,
+      onDrop:(item,zone)=>{if(item&&zone==='vote')pickWinner(item.key).catch(fail);}});
     return;
   }
-  const current=[].concat(subs[order[idx]]);
-  $('game-content').innerHTML=`
-    <div class="card-question">${qHtml(state.currentQuestion,current)}</div>
-    <div class="card-counter">${idx+1} / ${order.length}${isCzar?' — clique pour continuer →':''}</div>
-    <div class="big-card" id="big-card" ${isCzar?'':'style="cursor:default;pointer-events:none;"'}>${subText(current)}</div>
-    ${revealedHtml}`;
-  if(isCzar)$('big-card').onclick=()=>roomRef().update({revealIndex:idx+1}).catch(fail);
+  setStatus(idx<n?`${name} lit les réponses… (${idx}/${n})`:`${name} choisit la meilleure…`);
+  setCenter(`<div class="facedown">${'<div class="pcard back-white"></div>'.repeat(n-idx)}</div>`);
+  // La roulette avance sur la dernière carte dévoilée
+  const focus=idx>revealedSeen?idx-1:undefined;
+  revealedSeen=idx;
+  showWheel(answerItems(state,order.slice(0,idx)),{large:true,focus,keep:true});
+}
+function swipeable(el,done){
+  let start=null;
+  el.onpointerdown=e=>{start=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);el.style.transition='none';};
+  el.onpointermove=e=>{
+    if(!start)return;
+    const dx=e.clientX-start[0], dy=e.clientY-start[1];
+    el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/15}deg)`;
+  };
+  el.onpointerup=el.onpointercancel=e=>{
+    if(!start)return;
+    const dx=e.clientX-start[0], dy=e.clientY-start[1];start=null;
+    el.style.transition='transform .25s, opacity .25s';
+    if(e.type==='pointerup'&&Math.hypot(dx,dy)>70){
+      el.style.transform=`translate(${dx*4}px,${dy*4}px) rotate(${dx/8}deg)`;el.style.opacity=0;
+      el.onpointerdown=null;
+      setTimeout(()=>done().catch(err=>{centerSig='';fail(err);renderTable(gameState);}),200);
+    }else el.style.transform='';
+  };
+}
+async function revealNext(round,idx){
+  await db.runTransaction(async tx=>{
+    const s=(await tx.get(roomRef())).data();
+    if(s.status==='voting'&&s.round===round&&s.revealIndex===idx)tx.update(roomRef(),{revealIndex:idx+1});
+  });
+}
+async function skipVote(round){
+  await db.runTransaction(async tx=>{
+    const s=(await tx.get(roomRef())).data();
+    if(s.status==='voting'&&s.round===round)tx.update(roomRef(),nextRoundUpdates(s,myId));
+  });
+}
+async function pickWinner(winnerId){
+  await db.runTransaction(async tx=>{
+    const s=(await tx.get(roomRef())).data();
+    if(s.status!=='voting'||!s.players[winnerId]||s.revealIndex<voteCards(s).length)return;
+    tx.update(roomRef(),{status:'round_result',roundWinner:winnerId,
+      [`players.${winnerId}.score`]:s.players[winnerId].score+1});
+  });
 }
 
-// ═══ PHASE RANKING ═══════════════════════════════
-function renderRanking(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const isCzar=myId===state.czar;
-  const subs=state.submissions||{};
-  const order=(state.rankingOrder||[]).filter(pid=>subs[pid]);
-  if(!order.length){if(isCzar)roomRef().update(nextRoundUpdates(state,myId)).catch(fail);return;}
-  const liked=subs[state.likedCard]?state.likedCard:null;
-  $('game-content').innerHTML=`
-    <div class="card-question">${qHtml(state.currentQuestion)}</div>
-    <div class="status-msg">${isCzar?'Glisse pour classer · Double-clique pour choisir le gagnant 💛':'Le maître du jeu classe les cartes...'}</div>
-    <div class="ranking-area" ${isCzar?'':'style="pointer-events:none;"'}>
-      ${order.map(pid=>`<div class="rank-card ${pid===liked?'liked':''}" data-pid="${pid}" draggable="${isCzar}" style="touch-action:manipulation;">
-        ${subText(subs[pid])}${pid===liked?'<div style="font-size:1.2rem;margin-top:4px;">💛</div>':''}</div>`).join('')}
-    </div>
-    ${isCzar?(liked?'<button class="btn-green" id="btn-winner">Choisir cette carte ✓</button>':'<div class="status-msg">Double-clique pour liker</div>'):''}`;
-  if(!isCzar)return;
-  document.querySelectorAll('#game-content .rank-card').forEach(el=>{
-    const pid=el.dataset.pid;
-    el.ondblclick=()=>roomRef().update({likedCard:pid}).catch(fail);
-    el.ondragstart=()=>{dragSrc=pid;};
-    el.ondragover=e=>e.preventDefault();
-    el.ondrop=e=>{
-      e.preventDefault();
-      if(!dragSrc||dragSrc===pid)return;
-      const next=[...order], from=next.indexOf(dragSrc), to=next.indexOf(pid);
-      next.splice(from,1);next.splice(to,0,dragSrc);
-      roomRef().update({rankingOrder:next}).catch(fail);
-    };
-  });
-  if(liked)$('btn-winner').onclick=()=>pickWinner(liked).catch(fail);
-}
-
-// ═══ CZAR CHOISIT ════════════════════════════════
-// Remplace les cartes jouées ; la défausse est remélangée si la pioche est vide
-function refill(state){
-  let answerDeck=[...state.answerDeck], discardA=[...(state.discardA||[])];
-  const updates={};
-  Object.entries(state.submissions||{}).forEach(([pid,sub])=>{
-    if(!state.players[pid])return;
-    const hand=[...state.players[pid].hand];
-    [].concat(sub).forEach(c=>{const i=hand.indexOf(c);if(i>=0)hand.splice(i,1);discardA.push(c);});
-    while(hand.length<HAND_SIZE){
-      if(!answerDeck.length){answerDeck=shuffle(discardA);discardA=[];}
-      if(!answerDeck.length)break;
-      hand.push(answerDeck.shift());
-    }
-    updates[`players.${pid}.hand`]=hand;
-  });
-  return {...updates,answerDeck,discardA};
+// ── 4. Résultat de la manche ──
+function renderResult(state){
+  const winner=state.players[state.roundWinner];
+  const name=winner?.name||'Un joueur parti';
+  const leads=myId===(winner?state.roundWinner:state.host);
+  const last=state.round>=state.totalRounds;
+  const order=voteCards(state);
+  setStatus(last?'Dernière manche terminée':leads?'Tu mènes la prochaine manche':`${name} mènera la prochaine manche`);
+  const fresh=setCenter(`<div class="banner">🏆 ${esc(name)} gagne la manche !</div>`);
+  showWheel(answerItems(state,order,true),{large:true,focus:fresh?Math.max(0,order.indexOf(state.roundWinner)):undefined});
+  if(leads)setActions([[last?'Résultat final →':'Manche suivante →','btn-green',nextRound]]);
 }
 function nextRoundUpdates(state,czar){
   if(state.round>=state.totalRounds){
@@ -1188,41 +1421,8 @@ function nextRoundUpdates(state,czar){
   }
   let qd=[...state.questionDeck], discardQ=[...(state.discardQ||[]),state.currentQuestion];
   if(!qd.length){qd=shuffle(discardQ);discardQ=[];}
-  // Pendant la révélation, les mains n'ont pas encore été complétées
-  const cards=['playing','revealing','ranking'].includes(state.status)?refill(state):{};
-  return {...cards,status:'playing',currentQuestion:qd.shift(),questionDeck:qd,discardQ,
-    czar,submissions:{},round:state.round+1,revealIndex:-1,rankingOrder:[],likedCard:null};
-}
-async function pickWinner(winnerId){
-  await db.runTransaction(async tx=>{
-    const s=(await tx.get(roomRef())).data();
-    if(s.status!=='ranking'||!s.players[winnerId])return;
-    tx.update(roomRef(),{...refill(s),
-      status:'round_result',roundWinner:winnerId,likedCard:null,
-      [`players.${winnerId}.score`]:s.players[winnerId].score+1});
-  });
-}
-
-// ═══ RÉSULTAT MANCHE ═════════════════════════════
-function renderRoundResult(state){
-  showScreen('screen-game');
-  renderScoreboard(state);
-  const winner=state.players[state.roundWinner];
-  const name=esc(winner?.name||'Un joueur parti');
-  const leads=myId===(winner?state.roundWinner:state.host);
-  const last=state.round>=state.totalRounds;
-  $('game-content').innerHTML=`
-    <div class="card-question">${qHtml(state.currentQuestion,[].concat(state.submissions[state.roundWinner]||[]))}</div>
-    <div style="text-align:center;margin-bottom:12px;color:#e2b96f;font-weight:bold;">🏆 ${name} gagne cette manche !</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px;">
-      ${Object.entries(state.submissions||{}).map(([pid,sub])=>`
-        <div class="rank-card ${pid===state.roundWinner?'liked':''}" style="cursor:default;">
-          ${subText(sub)}<div class="author">${esc(state.players[pid]?.name||'?')}</div>
-        </div>`).join('')}
-    </div>
-    ${leads?`<button class="btn-green" id="btn-next">${last?'Voir le résultat final →':'Manche suivante →'}</button>`
-      :`<div class="status-msg">${last?'Résultat final imminent...':name+' prépare la prochaine manche...'}</div>`}`;
-  if(leads)$('btn-next').onclick=()=>{$('btn-next').disabled=true;nextRound().catch(fail);};
+  return {status:'question',currentQuestion:qd.shift(),questionDeck:qd,discardQ,
+    czar,submissions:{},round:state.round+1,revealIndex:0,voteOrder:[],drawn:{},roundWinner:null};
 }
 async function nextRound(){
   if(gameState.liveCards)await loadDecks();
@@ -1244,6 +1444,72 @@ async function nextRound(){
   });
 }
 
+// ═══ CARTES PIOCHÉES (affichées en grand une à une) ══
+const drawQueue=[];
+let drawTimer=null;
+function checkDrawn(state){
+  const cards=state.drawn?.[myId];
+  if(!cards?.length||!['voting','round_result'].includes(state.status))return;
+  const key=`coco_drawn_${roomId}_${state.round}`;
+  if(drawnSeen.has(key))return;
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1');}catch{}
+  drawnSeen.add(key);
+  showDraw(cards);
+}
+const drawnSeen=new Set();
+function showDraw(cards){
+  const idle=!drawQueue.length;
+  drawQueue.push(...cards);
+  if(idle)showNextDraw();
+}
+function showNextDraw(){
+  clearTimeout(drawTimer);
+  const overlay=$('overlay-draw');
+  if(!drawQueue.length){overlay.classList.add('hidden');return;}
+  overlay.classList.remove('hidden');
+  $('draw-title').textContent=drawQueue.length>1?`Nouvelles cartes (${drawQueue.length})`:'Nouvelle carte';
+  const card=$('draw-card');
+  card.style.animation='none';void card.offsetWidth;card.style.animation='';
+  $('draw-text').textContent=drawQueue[0];
+  fitText(card);
+  drawTimer=setTimeout(()=>{drawQueue.shift();showNextDraw();},4000);
+}
+$('overlay-draw').onclick=()=>{drawQueue.shift();showNextDraw();};
+
+// ═══ CHRONO ══════════════════════════════════════
+function stopTimer(){clearInterval(timerId);timerId=null;$('timer').classList.add('hidden');}
+const deadlines={};
+function deadlineFor(state){
+  // Échéance calculée avec l'horloge de l'appareil, conservée si la page est rechargée
+  const key=`coco_deadline_${roomId}_${state.round}`;
+  const duration=state.timePerCard*Math.max(1,countBlanks(state.currentQuestion))*1000;
+  let end=0;
+  try{end=Number(localStorage.getItem(key));}catch{}
+  if(!end){end=deadlines[key]||Date.now()+duration;try{localStorage.setItem(key,end);}catch{}}
+  return deadlines[key]=end;
+}
+function startTimer(state){
+  const end=deadlineFor(state), round=state.round;
+  clearInterval(timerId);
+  let busy=false;
+  const tick=async()=>{
+    const left=end-Date.now(), sec=Math.max(0,Math.ceil(left/1000));
+    const el=$('timer');
+    el.classList.remove('hidden');el.classList.toggle('urgent',sec<=10);
+    el.textContent=`⏱ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+    const s=gameState;
+    if(left>0||busy||s.status!=='playing'||s.round!==round)return;
+    busy=true;
+    try{
+      if(myId!==s.czar&&!s.submissions?.[myId]){handWheel.cancel();document.querySelectorAll('.ghost').forEach(g=>g.remove());await autoSubmit(round);}
+      // Marge pour les joueurs déconnectés : le meneur puis l'hôte débloquent
+      else if((myId===s.czar&&left<-4000)||(myId===s.host&&left<-8000))await endPlaying(round);
+    }catch(e){console.error(e);}
+    busy=false;
+  };
+  timerId=setInterval(tick,250);tick();
+}
+
 // ═══ FIN ═════════════════════════════════════════
 function renderEnd(state){
   clearSession();showScreen('screen-end');
@@ -1263,7 +1529,7 @@ function renderEnd(state){
 // ═══ AJOUT EN COURS DE PARTIE ════════════════════
 function renderFloatingBtns(){
   const box=$('floating-btns');box.innerHTML='';
-  if(!['playing','revealing','ranking','round_result'].includes(gameState?.status)||!gameState.liveCards)return;
+  if(!['question','playing','voting','round_result'].includes(gameState?.status)||!gameState.liveCards)return;
   gameState.selection.forEach(({id})=>{
     const d=decks[id];if(!d||id===CLASSIC_ID)return;
     const btn=document.createElement('button');
